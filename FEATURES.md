@@ -2,6 +2,19 @@
 
 Auto-maintained by @feature-tracker. Laatste bovenaan.
 
+## fix CRUD opslaan bij gequote kolomnamen (2026-11-30)
+
+**Branch**: `031-km-registratie`
+
+Records aanmaken of bewerken in een CRUD-overzicht faalde met de toast **"Fout — Ongeldige naam"** zodra de tabel een kolom met een gequote naam heeft (spatie, `%`, etc.), zoals `zak_inkomsten_admin."factuur gemaakt"` en `"btw %"`. Oorzaak: `createLocalRecord`/`updateLocalRecord` valideerden alle waarde-keys met de strikte SQL-identregex (`^[A-Za-z_][A-Za-z0-9_]{0,62}$`), die alleen bedoeld is voor namen die in externe-DB SQL-strings worden geplakt. Sinds de migratie naar PostgREST gaan kolomnamen als JSON-keys (veilig geëscapet); daar zijn gequote namen geldig. Fix: nieuwe `assertColumnName`/`assertColumnNames` (alleen leeg, > 63 tekens of NUL geweigerd) voor alle kolomnamen in `local-db.ts`; de tabelnaam-check (`assertAllowedTable`) en de strikte `assertIdent` voor externe DB's blijven ongewijzigd.
+
+**Aangepaste bestanden**:
+- `src/lib/db/identifiers.ts` — `assertColumnName` + `assertColumnNames` toegevoegd
+- `src/actions/local-db.ts` — kolomvalidatie (values-keys, primary key, orderBy, FK-kolom) gebruikt de lossere check
+- `tests/e2e/auth-header-spoof.spec.ts` — regressietests: gequote kolomnamen worden geaccepteerd, lege/te lange/NUL-namen geweigerd
+
+**Test**: `npx playwright test tests/e2e/auth-header-spoof.spec.ts` — 5/5 groen; live geverifieerd via PostgREST (insert/update/delete op een tijdelijke tabel met kolommen `"factuur gemaakt"` en `"btw %"`). `tsc --noEmit` en ESLint groen.
+
 ## navigatie zonder Team en Database (2026-11-20)
 
 **Branch**: `031-km-registratie`

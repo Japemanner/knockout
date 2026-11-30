@@ -1,3 +1,38 @@
+# Fitness Check — fix-crud-gequote-kolomnamen
+
+**Feature**: fix CRUD opslaan bij gequote kolomnamen
+**Datum**: 2026-11-30
+**Status**: PASS — lokale checks groen; geen migratie, geen nieuwe dependencies. Snyk SAST/SCA niet uitgevoerd (MCP niet beschikbaar in deze sessie).
+
+---
+
+## Uitgevoerde checks
+
+| Check | Resultaat | Observatie |
+|-------|-----------|------------|
+| F-01 RLS (Supabase MCP) | PASS | Geen schemawijziging; tijdelijke testtabel `zz_ident_test` is direct weer gedropt. |
+| F-02 Geen secrets in client | PASS | Alleen bestaande env-waarden gebruikt. |
+| F-03 Supabase client instances | WARN | Heuristiek telt 27 (pre-existing); geen nieuwe client. |
+| F-04 PKCE flow | PASS | Onveranderd. |
+| F-05 Netlify config | PASS | Onveranderd. |
+| F-06 TypeScript strict | PASS | Onveranderd. |
+| F-07 TypeScript compileert | PASS | `npx tsc --noEmit` — 0 errors. |
+| F-08 Geen unjustified `any` | PASS | Geen nieuwe `any`; alleen twee pure helpers toegevoegd. |
+| F-09 Geen admin client | PASS | Bestaand service-role-patroon in `local-db.ts` ongewijzigd. |
+| F-10 Storage buckets | PASS | Geen Storage geraakt. |
+| F-11 Geen waitForTimeout in tests | PASS | Nieuwe tests zijn pure logicatests. |
+| F-12 .env.local in .gitignore | PASS | Onveranderd. |
+| F-13 .env.example bestaat | PASS | Onveranderd. |
+| F-14 Geen DOM-manipulatie | PASS | Alleen server-side validatie aangepast. |
+| F-15 Conventional commits | PASS | Laatste 5 commits volgen de conventie. |
+| F-16 Snyk SAST | SKIP | Snyk MCP niet beschikbaar; wijziging beperkt zich tot identifier-validatie. |
+| F-17 Snyk SCA | SKIP | `package.json` ongewijzigd. |
+| F-18 Commit-msg hook | SKIP | Wordt bij de commit afgedwongen. |
+
+**Tests**: `npx playwright test tests/e2e/auth-header-spoof.spec.ts` — 5/5 groen. Live PostgREST-verificatie (insert/update/delete met kolommen `"factuur gemaakt"` en `"btw %"`) geslaagd op een tijdelijke tabel.
+
+---
+
 # Fitness Check — 030-content-ideas-type-filter
 
 **Feature**: 030-content-ideas-type-filter

@@ -1,7 +1,7 @@
 'use server'
 
 import { getAuthenticatedClient, getServiceClient } from '@/lib/supabase/actions'
-import { assertIdent, assertIdents } from '@/lib/db/identifiers'
+import { assertIdent, assertColumnName, assertColumnNames } from '@/lib/db/identifiers'
 import { pruneStaleFilters, isFilterComplete, filterKindForColumn } from '@/lib/column-filters'
 import type { ColumnFilters } from '@/lib/column-filters'
 import type { ColumnInfo, ForeignKeyInfo, TableInfo, TableMeta } from '@/lib/db/introspect'
@@ -198,7 +198,7 @@ export async function getLocalTableRecords(data: {
     const { supabase } = await getServiceClient() as { supabase: UntypedClient }
     let query = supabase.from(tableName).select('*', { count: 'exact' })
     if (data.orderBy) {
-      query = query.order(assertIdent(data.orderBy), { ascending: data.orderDir !== 'desc' })
+      query = query.order(assertColumnName(data.orderBy), { ascending: data.orderDir !== 'desc' })
     }
     if (data.filters && data.columns) {
       const valid = pruneStaleFilters(data.filters, data.columns.map((c) => c.name))
@@ -220,7 +220,7 @@ export async function getLocalTableRecords(data: {
 export async function createLocalRecord(data: { tableName: string; values: Record<string, unknown> }): Promise<{ record?: Record<string, unknown>; error?: string }> {
   try {
     const tableName = await assertAllowedTable(data.tableName)
-    assertIdents(Object.keys(data.values))
+    assertColumnNames(Object.keys(data.values))
     const { supabase } = await getServiceClient() as { supabase: UntypedClient }
     const { data: record, error } = await supabase
       .from(tableName)
@@ -240,8 +240,8 @@ export async function updateLocalRecord(data: {
 }): Promise<{ success: boolean; error?: string }> {
   try {
     const tableName = await assertAllowedTable(data.tableName)
-    assertIdents(Object.keys(data.values))
-    const primaryKeyColumn = assertIdent(data.primaryKey.column)
+    assertColumnNames(Object.keys(data.values))
+    const primaryKeyColumn = assertColumnName(data.primaryKey.column)
     const { supabase } = await getServiceClient() as { supabase: UntypedClient }
     if (Object.keys(data.values).length === 0) return { success: true }
     const { error } = await supabase
@@ -261,7 +261,7 @@ export async function deleteLocalRecord(data: {
 }): Promise<{ success: boolean; error?: string }> {
   try {
     const tableName = await assertAllowedTable(data.tableName)
-    const primaryKeyColumn = assertIdent(data.primaryKey.column)
+    const primaryKeyColumn = assertColumnName(data.primaryKey.column)
     const { supabase } = await getServiceClient() as { supabase: UntypedClient }
     const { error } = await supabase
       .from(tableName)
@@ -279,7 +279,7 @@ export async function getLocalForeignKeyOptions(data: {
 }): Promise<{ options: { value: unknown; label: string }[]; error?: string }> {
   try {
     const referencedTable = await assertAllowedTable(data.referencedTable)
-    const referencedColumn = assertIdent(data.referencedColumn)
+    const referencedColumn = assertColumnName(data.referencedColumn)
     const { supabase } = await getServiceClient() as { supabase: UntypedClient }
     const { data: rows, error } = await supabase
       .from(referencedTable)

@@ -9,7 +9,7 @@ import { NextRequest } from 'next/server.js'
 //    syntactisch gevalideerd zijn.
 
 import { updateSession } from '@/lib/supabase/middleware'
-import { assertIdent } from '@/lib/db/identifiers'
+import { assertIdent, assertColumnName } from '@/lib/db/identifiers'
 
 // Playwright laadt geen .env.local. De middleware heeft alleen een
 // Supabase-URL en anon-key nodig om de client te construeren; zonder sessie
@@ -58,6 +58,24 @@ test.describe('assertIdent', () => {
       'a'.repeat(64),
     ]) {
       expect(() => assertIdent(invalid)).toThrow('Ongeldige naam')
+    }
+  })
+})
+
+// Regressie: kolommen in de eigen database kunnen gequote namen hebben met
+// spaties, hoofdletters of symbolen (bijv. zak_inkomsten_admin."btw %").
+// Die gaan via PostgREST en mogen niet door de strikte SQL-ident-check worden
+// geweigerd — anders faalt elk aanmaken/bewerken met "Ongeldige naam".
+test.describe('assertColumnName', () => {
+  test('accepteert gequote kolomnamen met spaties, hoofdletters en symbolen', () => {
+    for (const valid of ['id', 'betaling_ontvangen', 'factuur gemaakt', 'btw %', 'Opdrachtdatum', 'Soort aandeel']) {
+      expect(assertColumnName(valid)).toBe(valid)
+    }
+  })
+
+  test('weigert lege, te lange en NUL-bevattende namen', () => {
+    for (const invalid of ['', 'a'.repeat(64), 'a\u0000b']) {
+      expect(() => assertColumnName(invalid)).toThrow('Ongeldige naam')
     }
   })
 })
