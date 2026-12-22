@@ -1,5 +1,7 @@
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
 
+import type { ColumnStatus } from '@/lib/kanban/status'
+
 export interface Database {
   public: {
     Tables: {
@@ -132,6 +134,7 @@ export interface KColumn {
   id: string
   board_id: string
   name: string
+  status: ColumnStatus
   position: number
   created_at: string
   updated_at: string
@@ -147,7 +150,6 @@ export interface Card {
   is_starred: boolean
   is_archived: boolean
   position: number
-  deadline: string | null
   created_at: string
   updated_at: string
 }

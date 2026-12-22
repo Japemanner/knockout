@@ -14,6 +14,7 @@ import { createCardInColumn } from '@/actions/cards'
 import { toggleStar } from '@/actions/starred'
 import { deleteBoard } from '@/actions/boards'
 import { useRouter } from 'next/navigation'
+import type { ColumnStatus } from '@/lib/kanban/status'
 import type { Card } from '@/types/database.types'
 
 const CardDetailModal = dynamic(() =>
@@ -29,7 +30,7 @@ export function KanbanBoard({
 }: {
   board: { id: string; name: string }
   allBoards: { id: string; name: string }[]
-  columns: { id: string; name: string; position: number }[]
+  columns: { id: string; name: string; position: number; status: ColumnStatus }[]
   cards: Card[]
 }) {
   const [cards, setCards] = useState(initialCards)
@@ -58,7 +59,6 @@ export function KanbanBoard({
     cards,
     onCardsChange: setCards,
   })
-
   const handleCardUpdated = useCallback((updatedCard?: Card) => {
     if (updatedCard) {
       setCards((prev) => prev.map((c) => c.id === updatedCard.id ? updatedCard : c))
@@ -88,7 +88,6 @@ export function KanbanBoard({
       is_starred: false,
       is_archived: false,
       position: columnCards.length,
-      deadline: null,
       created_at: now,
       updated_at: now,
     }
@@ -187,7 +186,7 @@ export function KanbanBoard({
             url: selectedCard.url,
             is_starred: selectedCard.is_starred,
             is_archived: selectedCard.is_archived,
-            deadline: selectedCard.deadline,
+            status: sortedColumns.find((c) => c.id === selectedCard.column_id)?.status ?? 'todo',
             parent_id: selectedCard.parent_id,
             column_id: selectedCard.column_id,
           }}

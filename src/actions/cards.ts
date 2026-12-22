@@ -8,7 +8,6 @@ export async function createCardInColumn(data: {
   title: string
   description?: string
   url?: string
-  deadline?: string
 }) {
   try {
     const { supabase } = await getAuthenticatedClient()
@@ -19,7 +18,6 @@ export async function createCardInColumn(data: {
         p_title: data.title,
         p_description: data.description || null,
         p_url: data.url || null,
-        p_deadline: data.deadline || null,
       })
       .single()
 
@@ -36,7 +34,6 @@ export async function createCard(data: {
   title: string
   description?: string
   url?: string
-  deadline?: string
 }) {
   try {
     const { supabase, userId } = await getAuthenticatedClient()
@@ -47,7 +44,6 @@ export async function createCard(data: {
         p_title: data.title,
         p_description: data.description || null,
         p_url: data.url || null,
-        p_deadline: data.deadline || null,
       })
       .single()
 

@@ -1,6 +1,7 @@
 'use server'
 
 import { getAuthenticatedClient } from '@/lib/supabase/actions'
+import { DEFAULT_BOARD_COLUMNS } from '@/lib/kanban/status'
 import { revalidatePath } from 'next/cache'
 
 export async function createBoard(data: { name: string }) {
@@ -15,11 +16,17 @@ export async function createBoard(data: { name: string }) {
 
     if (error || !board) return { id: '', error: error?.message ?? 'Kon bord niet aanmaken' }
 
-    await supabase.from('kk_columns').insert([
-      { board_id: board.id, name: 'Backlog', position: 0 },
-      { board_id: board.id, name: 'Doing', position: 1 },
-      { board_id: board.id, name: 'Done', position: 2 },
-    ])
+    // Vaste kolomstructuur met vaste status per kolom (feature 032).
+    const { error: columnError } = await supabase.from('kk_columns').insert(
+      DEFAULT_BOARD_COLUMNS.map((column) => ({
+        board_id: board.id,
+        name: column.name,
+        position: column.position,
+        status: column.status,
+      })),
+    )
+
+    if (columnError) return { id: board.id, error: columnError.message }
 
     revalidatePath('/boards')
     return { id: board.id }

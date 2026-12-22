@@ -1,3 +1,40 @@
+# Fitness Check — 032-board-status-columns
+
+**Feature**: Vier vaste bordkolommen met een statusveld per kaart
+**Datum**: 2026-12-22
+**Status**: PASS — tsc, build, fitness-check en de volledige suite zijn groen; migratie 028 is uitgevoerd en post-gecontroleerd. Snyk SAST/SCA niet uitgevoerd (MCP niet beschikbaar in deze sessie).
+
+---
+
+## Uitgevoerde checks
+
+| Check | Resultaat | Observatie |
+|-------|-----------|------------|
+| F-01 RLS (Supabase MCP) | PASS | 0 tabellen zonder RLS in `public`; `kk_boards`/`kk_columns`/`kk_cards` rowsecurity = true na de migratie. Nieuwe kolom erft de tabelpolicy; geen policy gewijzigd. |
+| F-02 Geen secrets in client | PASS | Geen nieuwe env-variabelen of secrets. |
+| F-03 Supabase client instances | WARN | Heuristiek telt 27 `createClient()` (pre-existing); geen nieuwe client toegevoegd. |
+| F-04 PKCE flow | PASS | Onveranderd (`@supabase/ssr` default). |
+| F-05 Netlify config | PASS | Onveranderd. |
+| F-06 TypeScript strict | PASS | `strict: true` ongewijzigd. |
+| F-07 TypeScript compileert | PASS | `npx tsc --noEmit` — 0 errors; `npm run build` slaagt. |
+| F-08 Geen unjustified `any` | PASS | Geen nieuwe `any`; status als expliciete union `ColumnStatus`. |
+| F-09 Geen admin client | PASS | Geen service-role in de gewijzigde bestanden. |
+| F-10 Storage buckets | SKIP | Storage niet geraakt. |
+| F-11 Geen waitForTimeout in tests | PASS | Nieuwe spec gebruikt `expect(...).toBeVisible({ timeout })` en `networkidle`, geen sleeps. |
+| F-12 .env.local in .gitignore | PASS | Onveranderd; `.env.*.local` toegevoegd. |
+| F-13 .env.example bestaat | PASS | Onveranderd. |
+| F-14 Geen DOM-manipulatie | PASS | Alleen React-props en klassen. |
+| F-15 Conventional commits | WARN | 2 van de laatste 5 commits zijn merge-commits (pre-existing); de feature-commit volgt de conventie. |
+| F-16 Snyk SAST | SKIP | Snyk MCP niet beschikbaar. |
+| F-17 Snyk SCA | SKIP | `package.json` ongewijzigd, geen nieuwe dependencies. |
+| F-18 Commit-msg hook | SKIP | Wordt bij de commit afgedwongen. |
+
+**Tests**: volledige suite `npx playwright test` — 171 passed / 99 skipped / 0 failed. Nieuwe spec `board-status-field.spec.ts`; vier bestaande specs bijgewerkt naar vier kolommen. Login-gated tests slaan over zonder sessie (bestaand patroon).
+
+**Migratie**: `supabase/migrations/028_board_status_columns.sql` uitgevoerd via Supabase MCP `apply_migration`. Post-checks: 8 borden, 32 kolommen, 159 kaarten (ongewijzigd), 0 ongeldige statussen, 0 borden zonder Waiting, 0 borden zonder vier kolommen, per bord `Backlog:todo@0, Doing:in_progress@1, Waiting:waiting@2, Done:done@3`.
+
+---
+
 # Fitness Check — fix-crud-gequote-kolomnamen
 
 **Feature**: fix CRUD opslaan bij gequote kolomnamen

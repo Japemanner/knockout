@@ -27,14 +27,15 @@ test.describe('/command-center route', () => {
       return
     }
 
-    // Het command center toont sinds feature 022 een kanban bord met precies
-    // de vaste kolommen Backlog, Doing en Done — ook wanneer er geen gesterde
-    // kaarten zijn (lege staat toont dan uitleg binnen de sectie).
+    // Het command center toont sinds feature 032 een kanban bord met precies
+    // de vaste kolommen Backlog, Doing, Waiting en Done — ook wanneer er geen
+    // gesterde kaarten zijn (lege staat toont dan uitleg binnen de sectie).
     const starredSection = page.locator('text=Gesterde items').locator('..')
     await expect(starredSection).toBeVisible()
 
     await expect(page.locator('h3:has-text("Backlog")').first()).toBeVisible()
     await expect(page.locator('h3:has-text("Doing")').first()).toBeVisible()
+    await expect(page.locator('h3:has-text("Waiting")').first()).toBeVisible()
     await expect(page.locator('h3:has-text("Done")').first()).toBeVisible()
 
     // Als er gesterde items zijn, toont elke kaart het bronbord als label
@@ -63,7 +64,7 @@ test.describe('/command-center route', () => {
       return
     }
 
-    for (const name of ['Backlog', 'Doing', 'Done']) {
+    for (const name of ['Backlog', 'Doing', 'Waiting', 'Done']) {
       const headers = starredSection.locator(`h3:has-text("${name}")`)
       expect(await headers.count()).toBe(1)
     }
@@ -165,8 +166,8 @@ test.describe('/boards/[boardId] route', () => {
 
     await page.goto(href)
 
-    // Bordpagina moet kolommen tonen (Backlog, Doing, Done zijn de vaste defaults)
-    // Elke kolom heeft een header met de kolomnaam
+    // Bordpagina moet de vier vaste kolommen tonen (feature 032):
+    // Backlog, Doing, Waiting, Done — in die volgorde.
     const columnHeaders = page.locator('h3.font-medium')
     const colCount = await columnHeaders.count()
 
@@ -175,8 +176,9 @@ test.describe('/boards/[boardId] route', () => {
       return
     }
 
-    // Er moet minimaal één kolom zichtbaar zijn
-    expect(colCount).toBeGreaterThan(0)
+    // Data-correctheid: exact vier kolommen in de vaste volgorde
+    const names = (await columnHeaders.allTextContents()).map((n) => n.trim())
+    expect(names).toEqual(['Backlog', 'Doing', 'Waiting', 'Done'])
 
     // Elke kolom moet een "Kaart" toevoeg-knop hebben
     const addButtons = page.getByRole('button', { name: /Kaart/ })

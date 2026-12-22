@@ -6,10 +6,9 @@ import { Textarea } from '@/components/ui/textarea'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Plus, Link, Calendar } from 'lucide-react'
+import { Plus, Link } from 'lucide-react'
 import { createCard } from '@/actions/cards'
 import { useToast } from '@/components/ui/toast'
-import { format } from 'date-fns'
 
 interface QuickCaptureWidgetProps {
   compact?: boolean
@@ -20,7 +19,6 @@ export function QuickCaptureWidget({ compact = false, onCardCreated }: QuickCapt
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
   const [url, setUrl] = useState('')
-  const [deadline, setDeadline] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const { toast } = useToast()
 
@@ -43,7 +41,6 @@ export function QuickCaptureWidget({ compact = false, onCardCreated }: QuickCapt
         title: title.trim(),
         description: description.trim() || undefined,
         url: url.trim() || undefined,
-        deadline: deadline || undefined
       })
 
       if (result.success) {
@@ -56,7 +53,6 @@ export function QuickCaptureWidget({ compact = false, onCardCreated }: QuickCapt
         setTitle('')
         setDescription('')
         setUrl('')
-        setDeadline('')
         
         if (onCardCreated) {
           onCardCreated()
@@ -127,34 +123,18 @@ export function QuickCaptureWidget({ compact = false, onCardCreated }: QuickCapt
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="url" className="flex items-center gap-2">
-                <Link className="h-4 w-4" />
-                URL
-              </Label>
-              <Input
-                id="url"
-                type="url"
-                placeholder="https://example.com"
-                value={url}
-                onChange={(e) => setUrl(e.target.value)}
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="deadline" className="flex items-center gap-2">
-                <Calendar className="h-4 w-4" />
-                Deadline
-              </Label>
-              <Input
-                id="deadline"
-                type="date"
-                value={deadline}
-                onChange={(e) => setDeadline(e.target.value)}
-                min={format(new Date(), 'yyyy-MM-dd')}
-              />
-            </div>
+          <div className="space-y-2">
+            <Label htmlFor="url" className="flex items-center gap-2">
+              <Link className="h-4 w-4" />
+              URL
+            </Label>
+            <Input
+              id="url"
+              type="url"
+              placeholder="https://example.com"
+              value={url}
+              onChange={(e) => setUrl(e.target.value)}
+            />
           </div>
 
           <Button type="submit" className="w-full" disabled={isSubmitting || !title.trim()}>

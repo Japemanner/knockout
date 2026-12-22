@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
@@ -11,6 +12,7 @@ import { toggleStar } from '@/actions/starred'
 import { Star, Trash2, ExternalLink, ArrowUp, ArrowRight, Check } from 'lucide-react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
+import { statusLabel, type ColumnStatus } from '@/lib/kanban/status'
 import type { Card } from '@/types/database.types'
 
 interface KanbanColumnRef {
@@ -29,7 +31,7 @@ interface CardDetailModalProps {
     url: string | null
     is_starred: boolean
     is_archived: boolean
-    deadline: string | null
+    status: ColumnStatus
     parent_id: string | null
     column_id: string
   }
@@ -43,7 +45,6 @@ export function CardDetailModal({ open, onOpenChange, card, allCards, columns, o
   const [title, setTitle] = useState(card.title)
   const [description, setDescription] = useState(card.description ?? '')
   const [url, setUrl] = useState(card.url ?? '')
-  const [deadline, setDeadline] = useState(card.deadline?.split('T')[0] ?? '')
   const [isStarred, setIsStarred] = useState(card.is_starred)
   const [isSaving, setIsSaving] = useState(false)
   const [isSaved, setIsSaved] = useState(false)
@@ -56,7 +57,6 @@ export function CardDetailModal({ open, onOpenChange, card, allCards, columns, o
     setTitle(card.title)
     setDescription(card.description ?? '')
     setUrl(card.url ?? '')
-    setDeadline(card.deadline?.split('T')[0] ?? '')
     setIsStarred(card.is_starred)
     setIsSaving(false)
     setIsSaved(false)
@@ -74,7 +74,7 @@ export function CardDetailModal({ open, onOpenChange, card, allCards, columns, o
         savedTimerRef.current = null
       }
     }
-  }, [title, description, url, deadline, isStarred, isSaved])
+  }, [title, description, url, isStarred, isSaved])
 
   useEffect(() => {
     return () => {
@@ -109,7 +109,6 @@ export function CardDetailModal({ open, onOpenChange, card, allCards, columns, o
       title,
       description: description || undefined,
       url: url || undefined,
-      deadline: deadline || undefined,
     })
     setIsSaving(false)
 
@@ -200,11 +199,6 @@ export function CardDetailModal({ open, onOpenChange, card, allCards, columns, o
                   <div key={sub.id} className="text-sm bg-muted/50 rounded px-2 py-1 flex items-center gap-2">
                     {sub.is_starred && <Star className="h-3 w-3 fill-yellow-500 text-yellow-500 flex-shrink-0" />}
                     <span className="truncate">{sub.title}</span>
-                    {sub.deadline && (
-                      <span className="text-xs text-muted-foreground flex-shrink-0">
-                        {new Date(sub.deadline).toLocaleDateString('nl-NL')}
-                      </span>
-                    )}
                   </div>
                 ))}
               </div>
@@ -240,8 +234,13 @@ export function CardDetailModal({ open, onOpenChange, card, allCards, columns, o
           </div>
 
           <div>
-            <label className="text-xs text-muted-foreground mb-1 block">Deadline</label>
-            <Input type="date" value={deadline} onChange={(e) => setDeadline(e.target.value)} />
+            <label className="text-xs text-muted-foreground mb-1 block">Status</label>
+            <Badge variant="secondary" data-testid="card-status">
+              {statusLabel(card.status)}
+            </Badge>
+            <p className="text-[10px] text-muted-foreground mt-1">
+              Volgt de kolom van de kaart
+            </p>
           </div>
 
           <div className="flex items-center justify-between pt-4 border-t">

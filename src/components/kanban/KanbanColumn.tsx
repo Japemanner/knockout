@@ -7,10 +7,11 @@ import { KanbanCard } from '@/components/kanban/KanbanCard'
 import { NewCardForm } from '@/components/kanban/NewCardForm'
 import { Button } from '@/components/ui/button'
 import { Plus, ChevronDown, ChevronRight } from 'lucide-react'
+import { statusLabel, type ColumnStatus } from '@/lib/kanban/status'
 import type { Card } from '@/types/database.types'
 
 interface KanbanColumnProps {
-  column: { id: string; name: string; position: number }
+  column: { id: string; name: string; position: number; status: ColumnStatus }
   cards: Card[]
   isCreating: boolean
   onStartCreate: () => void
@@ -30,7 +31,8 @@ export function KanbanColumn({
   onCardClick,
   onToggleStar,
 }: KanbanColumnProps) {
-  const [collapsed, setCollapsed] = useState(column.name.trim().toLowerCase() === 'done')
+  // Done start ingeklapt; de status is leidend, niet de kolomnaam (feature 032).
+  const [collapsed, setCollapsed] = useState(column.status === 'done')
   const { setNodeRef, isOver } = useDroppable({ id: column.id })
 
   const columnCards = useMemo(
@@ -62,6 +64,8 @@ export function KanbanColumn({
   return (
     <div
       ref={setNodeRef}
+      data-testid={`column-${column.status}`}
+      data-column-status={column.status}
       className={`flex-shrink-0 bg-muted/50 rounded-lg transition-colors ${
         isOver ? 'ring-2 ring-primary/50 bg-muted/80' : ''
       } ${collapsed ? 'min-w-[60px] max-w-[80px]' : 'min-w-[280px] max-w-[320px]'}`}
@@ -80,7 +84,14 @@ export function KanbanColumn({
             ) : (
               <ChevronDown className="h-3 w-3 flex-shrink-0" />
             )}
-            <h3 className="font-medium text-sm truncate">{column.name}</h3>
+            <span className="min-w-0 flex-1">
+              <h3 className="font-medium text-sm truncate">{column.name}</h3>
+              {!collapsed && (
+                <p className="text-[10px] text-muted-foreground truncate" data-testid="column-status">
+                  {statusLabel(column.status)}
+                </p>
+              )}
+            </span>
           </button>
           <span className="text-xs text-muted-foreground flex-shrink-0">{columnCards.length}</span>
         </div>

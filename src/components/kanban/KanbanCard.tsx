@@ -45,11 +45,6 @@ function SubtaskCard({ card, onClick, onToggleStar }: {
           <Paperclip className="h-2.5 w-2.5 text-muted-foreground flex-shrink-0" />
         )}
       </div>
-      {card.deadline && (
-        <p className="text-[10px] text-muted-foreground mt-0.5 ml-4">
-          {new Date(card.deadline).toLocaleDateString('nl-NL')}
-        </p>
-      )}
     </div>
   )
 }
@@ -125,11 +120,6 @@ export function KanbanCard({ card, subtasks, onClick, onToggleStar }: KanbanCard
             <Paperclip className="h-3 w-3 text-muted-foreground flex-shrink-0" />
           )}
         </div>
-        {card.deadline && (
-          <p className="text-xs text-muted-foreground mt-1">
-            {new Date(card.deadline).toLocaleDateString('nl-NL')}
-          </p>
-        )}
         {hasSubtasks && (
           <p className="text-[10px] text-muted-foreground mt-1">
             {subtasks.length} subtaak{subtasks.length !== 1 ? 'en' : ''}
