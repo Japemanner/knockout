@@ -31,7 +31,7 @@ Ik open een bord en zie vier kolommen in een vaste volgorde: Backlog, Doing, Wai
 
 ### User Story 2 - Status in plaats van deadline op een kaart (Priority: P1)
 
-Ik open een kaart en zie geen deadline-veld meer. In plaats daarvan zie ik de status van de kaart, uitgedrukt in gewone taal: Nog te doen, Onderhanden, Wachten op reactie of Gedaan. Die status hoort bij de kolom waarin de kaart ligt en is niet los te kiezen: ik lees hem alleen. Verplaats ik de kaart naar een andere kolom, dan verandert de status mee. Ook bij het snel vastleggen van een kaart en op de kaart zelf is geen deadline meer te zien; daar staat de status.
+Ik open een kaart en zie geen deadline-veld meer. Ook een statusveld staat er niet: de status hoort bij de kolom en is bovenaan die kolom te lezen in gewone taal — Nog te doen, Onderhanden, Wachten op reactie of Gedaan. Verplaats ik de kaart naar een andere kolom, dan hoort de kaart automatisch bij de status van die kolom. Bij het snel vastleggen van een kaart en op de kaarttegel is evenmin een deadline of een status te zien.
 
 **Why this priority**: Dit is de tweede expliciete wens. Deadline verdwijnt als gegeven dat de gebruiker zelf moet onderhouden en wordt vervangen door een status die automatisch klopt met de plek van de kaart.
 
@@ -39,13 +39,13 @@ Ik open een kaart en zie geen deadline-veld meer. In plaats daarvan zie ik de st
 
 **Acceptance Scenarios**:
 
-1. **Given** ik open het detailvenster van een kaart in Backlog, **When** het venster opent, **Then** is er geen deadline-veld en toont het venster de status "Nog te doen".
-2. **Given** een kaart in Doing, Waiting en Done, **When** ik het detailvenster open, **Then** toont de status respectievelijk "Onderhanden", "Wachten op reactie" en "Gedaan".
+1. **Given** ik open het detailvenster van een kaart in Backlog, **When** het venster opent, **Then** is er geen deadline-veld en ook geen statusveld of statusbadge.
+2. **Given** kaarten in Backlog, Doing, Waiting en Done, **When** ik de kolomhoofden bekijk, **Then** tonen die de status "Nog te doen", "Onderhanden", "Wachten op reactie" en "Gedaan".
 3. **Given** een kaart in Backlog, **When** ik die naar Waiting sleep, **Then** toont de kaart direct de status "Wachten op reactie" en blijft dat zo na herladen van de pagina.
 4. **Given** ik maak een nieuwe kaart aan in een kolom, **When** de kaart verschijnt, **Then** heeft de kaart de status van die kolom zonder dat ik die zelf hoef te kiezen.
-5. **Given** ik gebruik het snel vastleggen van een kaart, **When** het formulier opent, **Then** wordt niet om een deadline gevraagd en is de status van de kaart zichtbaar of automatisch bepaald.
-6. **Given** een kaart op het bord of in het command center, **When** ik de kaart bekijk, **Then** zie ik de status en geen datum die als deadline is bedoeld.
-7. **Given** een subtaak van een kaart, **When** ik de subtaak en de moederkaart bekijk, **Then** hebben beide de status van de kolom waarin ze liggen.
+5. **Given** ik gebruik het snel vastleggen van een kaart, **When** het formulier opent, **Then** wordt niet om een deadline gevraagd en is er ook geen statusveld.
+6. **Given** een kaart op het bord of in het command center, **When** ik de kaart bekijk, **Then** zie ik geen deadline en geen status op de kaart; de status staat in het kolomhoofd.
+7. **Given** een subtaak van een kaart, **When** ik de subtaak en de moederkaart bekijk, **Then** tonen beide geen deadline en geen status; ze horen bij de status van hun kolom.
 
 ---
 
@@ -87,9 +87,9 @@ Dezelfde kaart kan op meerdere plekken zichtbaar zijn: op het bord zelf en in he
 - **FR-004**: Een nieuw bord MUST direct met de vier vaste kolommen worden aangemaakt.
 - **FR-005**: Bestaande borden MUST de kolom Waiting krijgen tussen Doing en Done, zonder kaartverlies en zonder dat bestaande kaarten van kolom veranderen.
 - **FR-006**: De status van een kaart MUST volgen uit de kolom waarin de kaart ligt; er bestaat geen tweede, onafhankelijke statuswaarde die daarmee kan conflicteren.
-- **FR-007**: Het detailvenster van een kaart MUST geen deadline-veld meer tonen en MUST in plaats daarvan de status tonen.
-- **FR-008**: De status MUST in het detailvenster leesbaar zijn in gewone taal, met de labels uit FR-003.
-- **FR-009**: Kaartweergaven op het bord en in het command center MUST geen deadline meer tonen.
+- **FR-007**: Het detailvenster van een kaart MUST geen deadline-veld meer tonen.
+- **FR-008**: De status MUST zichtbaar zijn in het kolomhoofd van het bord en van het command center, in gewone taal met de labels uit FR-003; op de kaart zelf (tegel en detailvenster) staat geen status.
+- **FR-009**: Kaartweergaven op het bord en in het command center MUST geen deadline en geen status op de kaart tonen.
 - **FR-010**: Het snel vastleggen van een kaart MUST niet meer om een deadline vragen.
 - **FR-011**: Een nieuwe kaart MUST automatisch de status krijgen van de kolom waarin hij wordt aangemaakt.
 - **FR-012**: Het verplaatsen van een kaart naar een andere kolom MUST de status van die kaart direct meewijzigen, zowel op het bord als in het command center.
@@ -117,8 +117,8 @@ Dezelfde kaart kan op meerdere plekken zichtbaar zijn: op het bord zelf en in he
 
 - **SC-001**: 100% van de borden, bestaand en nieuw, toont exact vier kolommen in de volgorde Backlog, Doing, Waiting, Done.
 - **SC-002**: Na de wijziging staat 100% van de bestaande kaarten nog in dezelfde kolom als voorheen en is het aantal kaarten per bord gelijk aan ervoor.
-- **SC-003**: Een gebruiker kan een kaart naar Waiting verplaatsen en ziet de status binnen 2 seconden meeveranderen, zonder de pagina te vernieuwen.
-- **SC-004**: Na herladen van de pagina toont 100% van de kaarten de status die bij hun kolom hoort.
+- **SC-003**: Een gebruiker kan een kaart naar Waiting verplaatsen en ziet die kaart binnen 2 seconden in de kolom met status "Wachten op reactie" staan, zonder de pagina te vernieuwen.
+- **SC-004**: Na herladen van de pagina staat 100% van de kaarten nog in de kolom met de bijbehorende status.
 - **SC-005**: In geen enkele kaartweergave of kaartformulier is nog een deadline-veld of deadline-datum te vinden.
 - **SC-006**: De status van dezelfde kaart is op het bord en in het command center in 100% van de gevallen identiek.
 - **SC-007**: Een nieuwe kaart aanmaken kost niet meer handelingen dan voorheen; de status hoeft niet apart gekozen te worden.

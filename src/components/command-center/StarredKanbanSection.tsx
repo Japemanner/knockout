@@ -278,7 +278,6 @@ export function StarredKanbanSection({ cards, boardColumns }: StarredKanbanSecti
             url: selectedCard.url,
             is_starred: selectedCard.is_starred,
             is_archived: false,
-            status: selectedCard.status,
             parent_id: null,
             column_id: '',
           }}

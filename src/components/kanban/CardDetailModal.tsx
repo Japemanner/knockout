@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
@@ -12,7 +11,6 @@ import { toggleStar } from '@/actions/starred'
 import { Star, Trash2, ExternalLink, ArrowUp, ArrowRight, Check } from 'lucide-react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
-import { statusLabel, type ColumnStatus } from '@/lib/kanban/status'
 import type { Card } from '@/types/database.types'
 
 interface KanbanColumnRef {
@@ -31,7 +29,6 @@ interface CardDetailModalProps {
     url: string | null
     is_starred: boolean
     is_archived: boolean
-    status: ColumnStatus
     parent_id: string | null
     column_id: string
   }
@@ -231,16 +228,6 @@ export function CardDetailModal({ open, onOpenChange, card, allCards, columns, o
                 <ReactMarkdown remarkPlugins={[remarkGfm]}>{description}</ReactMarkdown>
               </div>
             )}
-          </div>
-
-          <div>
-            <label className="text-xs text-muted-foreground mb-1 block">Status</label>
-            <Badge variant="secondary" data-testid="card-status">
-              {statusLabel(card.status)}
-            </Badge>
-            <p className="text-[10px] text-muted-foreground mt-1">
-              Volgt de kolom van de kaart
-            </p>
           </div>
 
           <div className="flex items-center justify-between pt-4 border-t">

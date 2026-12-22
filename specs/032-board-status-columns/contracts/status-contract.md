@@ -111,16 +111,13 @@ export type StarredTargetColumn = 'Backlog' | 'Doing' | 'Waiting' | 'Done'
 interface CardDetailModalProps {
   card: {
     // ...bestaande velden...
-    status: ColumnStatus     // nieuw, verplicht: status van de kolom van deze kaart
-    // deadline verwijderd
+    // deadline verwijderd; status wordt NIET op de kaart getoond
   }
   // ...
 }
 ```
 
-De aanroeper resolveert de status — het venster doet zelf geen kolomlookup:
-- bord: `columns.find(c => c.id === card.column_id)?.status ?? 'todo'`
-- command center: `selectedCard.status`
+De status staat in het kolomhoofd (`KanbanColumn` / `StarredKanbanColumn`), niet op de kaart. Het detailvenster heeft daarom geen `status`-prop en toont geen statusbadge.
 
 ### Gewijzigd: `src/app/(dashboard)/command-center/page.tsx`
 
@@ -137,13 +134,13 @@ export interface StarredKanbanCard {
 | Scherm | Wat de gebruiker ziet | Wat er niet meer is |
 |--------|------------------------|----------------------|
 | Bord (`/boards/<id>`) | vier kolommen in vaste volgorde; onder de kolomnaam het statuslabel; kaartteller | deadline-datum op kaarttegels en subtaakregels |
-| Kaartdetailvenster | rij "Status" met badge en labels uit `COLUMN_STATUS_LABELS`, read-only | "Deadline"-label en datuminput |
-| Command center (`/command-center`) | vier kolommen (Backlog, Doing, Waiting, Done), kaart in de kolom van het bronbord | deadline-datum op de kaart |
+| Kaartdetailvenster | geen deadline, geen status (de status staat in het kolomhoofd) | "Deadline"-label, datuminput, statusbadge |
+| Command center (`/command-center`) | vier kolommen (Backlog, Doing, Waiting, Done) met statuslabel, kaart in de kolom van het bronbord | deadline-datum op de kaart |
 | Snel vastleggen (`QuickCaptureWidget`) | titel, omschrijving, URL | deadline-veld en kalendericoon |
 
 **Toegankelijkheid**
 - Het kolomhoofd blijft een knop met `aria-expanded` en `aria-label="{naam} uitklappen|inklappen"` (bestaand patroon; tests leunen erop).
-- De status in het detailvenster is platte tekst binnen een `Badge` met `data-testid="card-status"`, zodat tests op tekst kunnen asserten.
+- De statuslabels in het kolomhoofd hebben `data-testid="column-status"`; de kolom zelf heeft `data-column-status` met de machinewaarde, zodat tests op tekst én op status kunnen asserten.
 - Er komt geen nieuwe interactieve bediening bij: status is niet klikbaar of selecteerbaar.
 
 ## 4. Acceptatie-koppeling
@@ -153,7 +150,7 @@ export interface StarredKanbanCard {
 | Vier kolommen met vaste status | FR-001, FR-003, FR-004, US1 |
 | `status` NOT NULL + CHECK | FR-003, FR-006 |
 | Deadline weg uit types/selects/UI | FR-007, FR-009, FR-010, FR-018 |
-| Status read-only in modal | FR-008, FR-019, US2 |
+| Status read-only, alleen in het kolomhoofd | FR-008, FR-019, US2 |
 | Status volgt kolom bij slepen | FR-012, FR-016, US2, US3 |
 | Command center vier kolommen | FR-013, US3 |
 | Done-regel ongewijzigd | FR-014 |

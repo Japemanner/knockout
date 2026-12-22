@@ -31,6 +31,8 @@
 
 **Tests**: volledige suite `npx playwright test` — 171 passed / 99 skipped / 0 failed. Nieuwe spec `board-status-field.spec.ts`; vier bestaande specs bijgewerkt naar vier kolommen. Login-gated tests slaan over zonder sessie (bestaand patroon).
 
+**Bijstelling na oplevering (2026-12-22)**: de statusbadge is uit het kaartdetailvenster verwijderd — de gebruiker wil op de kaart zelf geen deadline én geen status. De status blijft alleen in het kolomhoofd zichtbaar. `CardDetailModal` heeft daardoor geen `status`-prop meer; `tsc`, `npm run build` en de specs `board-status-field`/`board-standard-columns` zijn opnieuw groen.
+
 **Migratie**: `supabase/migrations/028_board_status_columns.sql` uitgevoerd via Supabase MCP `apply_migration`. Post-checks: 8 borden, 32 kolommen, 159 kaarten (ongewijzigd), 0 ongeldige statussen, 0 borden zonder Waiting, 0 borden zonder vier kolommen, per bord `Backlog:todo@0, Doing:in_progress@1, Waiting:waiting@2, Done:done@3`.
 
 ---

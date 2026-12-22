@@ -129,6 +129,16 @@ Single project (Next.js App Router): `src/`, `supabase/migrations/`, `tests/e2e/
 
 ---
 
+## Phase 7: Follow-up na oplevering
+
+**Purpose**: correctie op basis van gebruikersfeedback (2026-12-22)
+
+- [X] T035 [US2] Verwijder de statusbadge uit `src/components/kanban/CardDetailModal.tsx` en de `status`-prop uit beide aanroepers (`KanbanBoard.tsx`, `StarredKanbanSection.tsx`): de gebruiker wil op de kaart zelf geen deadline én geen status; de status blijft in het kolomhoofd
+- [X] T036 [US2] Werk `tests/e2e/board-status-field.spec.ts` bij: het detailvenster bevat geen deadline én geen status; de drag-test verifieert de status via het kolomhoofd in plaats van via het venster
+- [X] T037 Werk `spec.md`, `contracts/status-contract.md`, `knowledge/kanban/knowledge.md`, `FEATURES.md` en `FITNESS.md` bij met de bijstelling (status alleen in het kolomhoofd)
+
+---
+
 ## Dependencies & Execution Order
 
 ### Phase Dependencies

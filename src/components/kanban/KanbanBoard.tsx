@@ -186,7 +186,6 @@ export function KanbanBoard({
             url: selectedCard.url,
             is_starred: selectedCard.is_starred,
             is_archived: selectedCard.is_archived,
-            status: sortedColumns.find((c) => c.id === selectedCard.column_id)?.status ?? 'todo',
             parent_id: selectedCard.parent_id,
             column_id: selectedCard.column_id,
           }}

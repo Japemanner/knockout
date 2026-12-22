@@ -4,6 +4,7 @@
 
 - Vaste kolomstructuur per bord: Backlog (position 0), Doing (1), Waiting (2), Done (3) - feature 032 (2026-12-22), uitgebreid van drie naar vier kolommen. Kolom-CRUD (createColumn/updateColumn/deleteColumn/reorderColumns + AddColumnForm) is bewust verwijderd; er bestaat geen applicatiepad meer dat kolommen aanmaakt, hernoemt of verwijdert.
 - Elke kolom heeft een vaste status in `kk_columns.status`: `todo` (Backlog), `in_progress` (Doing), `waiting` (Waiting), `done` (Done), met CHECK-constraint. De Nederlandse labels staan in `src/lib/kanban/status.ts`; de database bevat machinewaarden.
+- De status is alleen in het kolomhoofd zichtbaar, niet op de kaart: geen statusbadge in het detailvenster, geen status op de tegel, geen statusveld in formulieren (bijstelling na oplevering, 2026-12-22). De gebruiker wil op de kaart zelf geen deadline en geen status.
 - Kaarten hebben GEEN eigen statuskolom: de status van een kaart is de status van de kolom waarin hij ligt. Geen sync-logica, geen tweede waarheid, geen drift.
 - Done-detectie in de frontend gebeurt nu op status (`column.status === 'done'`), niet meer op naam. De RPC's `kk_move_card`/`kk_move_card_under_parent`/`kk_move_card_to_board` houden hun eigen `ILIKE 'done'` voor de sterregel.
 - Done-kolom start altijd ingeklapt (component-local state, geen persistentie). Herladen/hervisit reset naar ingeklapt - bewuste keuze, geen localStorage. Waiting start uitgeklapt.
