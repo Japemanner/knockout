@@ -4,7 +4,7 @@ import { getAuthenticatedClient } from '@/lib/supabase/actions'
 import { revalidatePath } from 'next/cache'
 import type { Card } from '@/types/database.types'
 
-export type StarredTargetColumn = 'Backlog' | 'Doing' | 'Done'
+export type StarredTargetColumn = 'Backlog' | 'Doing' | 'Waiting' | 'Done'
 
 export async function toggleStar(data: { cardId: string; isStarred: boolean }) {
   try {

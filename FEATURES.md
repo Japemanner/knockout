@@ -2,6 +2,40 @@
 
 Auto-maintained by @feature-tracker. Laatste bovenaan.
 
+## board-status-columns (2026-12-22)
+
+**Spec**: `specs/032-board-status-columns/spec.md`
+**Branch**: `032-board-status-columns`
+
+Elk bord heeft nu vier vaste kolommen - Backlog, Doing, Waiting, Done - en elke kolom heeft een vaste status: Nog te doen, Onderhanden, Wachten op reactie, Gedaan. De status is kolomdata (`kk_columns.status` met `todo`/`in_progress`/`waiting`/`done` en CHECK-constraint), geen veld op de kaart: een kaart leest de status van de kolom waarin hij ligt, dus slepen wijzigt de status automatisch en er kan geen tweede waarheid ontstaan. Done-detectie in de frontend gaat van kolomnaam naar `status === 'done'`, waarmee de case-gevoeligheid die in feature 021 een bug veroorzaakte structureel verdwijnt; de RPC's houden hun `ILIKE 'done'` voor de sterregel. Het deadline-veld is uit alle kaartweergaven en -formulieren verdwenen en er is géén statusveld voor teruggekomen: de status staat in het kolomhoofd, niet op de kaart (bijgesteld na oplevering op verzoek van de gebruiker). Kaarttegels en subtaakregels tonen geen datum meer en het detailvenster toont geen deadline en geen status; snel vastleggen vraagt er niet naar. De databasedekolom `kk_cards.deadline` blijft bestaan maar wordt niet meer gelezen of geschreven. Het command center gaat mee van drie naar vier kolommen, inclusief drag-sync naar Waiting.
+
+**Nieuwe bestanden**:
+- `supabase/migrations/028_board_status_columns.sql` - statuskolom + CHECK, backfill op naam (backlog->todo, doing->in_progress, done->done), Waiting invoegen op positie 2, posities hernormaliseren naar 0/1/2/3; atomair `DO`-blok per bord, idempotent, verplaatst geen kaarten (uitgevoerd via Supabase MCP `apply_migration`)
+- `src/lib/kanban/status.ts` - `ColumnStatus`, `COLUMN_STATUS_LABELS`, `DEFAULT_BOARD_COLUMNS`, `statusLabel()` met fallback naar `todo`
+- `tests/e2e/board-status-field.spec.ts` - status in detailvenster (data-correctheid per kolomstatus), geen deadline-veld, geen datum op tegels, drag naar Waiting persistent, codeniveau-check op de snelle invoer
+- `specs/032-board-status-columns/` - spec, plan, research, data-model, contracts, quickstart, tasks, checklist
+- `decisions/2026-12-22-bordstatus-als-kolomgegeven.md` - waarom status kolomdata is
+
+**Aangepaste bestanden**:
+- `src/types/database.types.ts` - `KColumn.status: ColumnStatus`; `deadline` uit `Card`
+- `src/actions/boards.ts` - `createBoard` insert de vier kolommen uit `DEFAULT_BOARD_COLUMNS` en meldt een insertfout nu terug
+- `src/actions/cards.ts` - `deadline`-parameter uit `createCardInColumn`/`createCard` en uit de RPC-aanroepen
+- `src/actions/starred.ts` - `StarredTargetColumn` uitgebreid met `'Waiting'`
+- `src/components/kanban/KanbanColumn.tsx` - statuslabel in het kolomhoofd, inklappen op `status === 'done'`, `data-column-status`/`data-testid` voor tests
+- `src/components/kanban/KanbanBoard.tsx` - kolomstatus doorgeven, status aan het detailvenster meegeven
+- `src/components/kanban/KanbanCard.tsx` - deadline-regels (hoofdkaart + subtaak) verwijderd
+- `src/components/kanban/CardDetailModal.tsx` - deadline-input verwijderd, geen statusveld/badge toegevoegd (status staat in het kolomhoofd), deadline uit de opslagpayload en de subtaakregels
+- `src/hooks/useKanbanDrag.ts` - done-detectie op kolomstatus i.p.v. naam
+- `src/app/(dashboard)/command-center/page.tsx` - `status` in de nested select en in `StarredKanbanCard`/`StarredBoardColumns`, deadline eruit
+- `src/components/command-center/StarredKanbanSection.tsx` - vier kolommen, `mapToCcColumn` herkent Waiting, status doorgeven aan het detailvenster, status verversen na een verplaatsing via het venster
+- `src/components/tasks/QuickCaptureWidget.tsx` - deadline-state, deadline-veld en kalendericoon verwijderd
+- `tests/e2e/board-standard-columns.spec.ts`, `kanban.spec.ts`, `command-center-kanban.spec.ts`, `regression.spec.ts` - kolomasserts naar vier kolommen, drag-sync naar Waiting
+- `AGENTS.md` - SPECKIT-verwijzing naar het plan van feature 032
+- `.gitignore` - `.env.*.local`, `*.log`, `coverage/`, OS-bestanden; dubbele `test-results/`-regel opgeruimd
+- `knowledge/kanban/knowledge.md` + `rules.md` - vier kolommen, status als kolomgegeven, R4/R5 toegevoegd
+
+**Test**: `npx tsc --noEmit` schoon, `npm run build` slaagt. Volledige Playwright-suite: **171 passed / 99 skipped / 0 failed** (login-gated tests slaan over zonder sessie). Migratie-post-checks: 8 borden, 32 kolommen (24 + 8 nieuwe Waiting), 159 kaarten voor en na (0 verlies), 0 ongeldige statussen, 0 borden zonder Waiting, RLS nog aan op `kk_boards`/`kk_columns`/`kk_cards`.
+
 ## fix CRUD opslaan bij gequote kolomnamen (2026-11-30)
 
 **Branch**: `031-km-registratie`

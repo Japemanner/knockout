@@ -1,14 +1,14 @@
 import { test, expect } from '@playwright/test'
 
-// E2E voor het command center-bord met gesterde items (feature 022).
-// Verifieert: vaste kolommen (Backlog/Doing/Done), kaart-in-kolom mapping,
-// bronbord-labels, lege staat en drag-sync naar het bronbord.
+// E2E voor het command center-bord met gesterde items (feature 022 + 032).
+// Verifieert: vier vaste kolommen (Backlog/Doing/Waiting/Done), kaart-in-kolom
+// mapping, bronbord-labels, lege staat en drag-sync naar het bronbord.
 // Vereist een geauthenticeerde sessie; zonder login slaan tests over.
 
-const CC_COLUMNS = ['Backlog', 'Doing', 'Done'] as const
+const CC_COLUMNS = ['Backlog', 'Doing', 'Waiting', 'Done'] as const
 
 test.describe('command-center kanban bord', () => {
-  test('bord toont precies Backlog, Doing en Done in die volgorde', async ({ page }) => {
+  test('bord toont precies Backlog, Doing, Waiting en Done in die volgorde', async ({ page }) => {
     await page.goto('/command-center')
 
     if (page.url().includes('/login')) {
@@ -19,8 +19,10 @@ test.describe('command-center kanban bord', () => {
     // Sectie moet bestaan
     await expect(page.getByText('Gesterde items')).toBeVisible()
 
-    // De drie vaste kolomkoppen in volgorde
-    const headers = page.locator('h3:has-text("Backlog"), h3:has-text("Doing"), h3:has-text("Done")')
+    // De vier vaste kolomkoppen in volgorde
+    const headers = page.locator(
+      'h3:has-text("Backlog"), h3:has-text("Doing"), h3:has-text("Waiting"), h3:has-text("Done")',
+    )
     await expect(headers.first()).toBeVisible()
     const names = await headers.allTextContents()
     const trimmed = names.map((n) => n.trim())
@@ -69,14 +71,14 @@ test.describe('command-center kanban bord', () => {
     const labelCount = await boardLabels.count()
     expect(labelCount).toBeGreaterThan(0)
 
-    // Elke kaart ligt in exact één van de drie kolommen
+    // Elke kaart ligt in exact één van de vier kolommen
     for (const columnName of CC_COLUMNS) {
       const column = page.locator('div', { has: page.locator(`h3:has-text("${columnName}")`) })
       expect(await column.count()).toBeGreaterThan(0)
     }
   })
 
-  test('drag-sync: kaart van Backlog naar Doing verplaatst ook op het bronbord', async ({ page }) => {
+  test('drag-sync: kaart van Backlog naar Waiting verplaatst ook op het bronbord', async ({ page }) => {
     await page.goto('/command-center')
 
     if (page.url().includes('/login')) {
@@ -90,7 +92,7 @@ test.describe('command-center kanban bord', () => {
       return
     }
 
-    // Zoek een kaart die (nog) niet in Doing ligt — de eerste kaart in Backlog
+    // Zoek een kaart die (nog) niet in Waiting ligt — de eerste kaart in Backlog
     const backlogColumn = page.locator('div.bg-muted\\/50', { has: page.locator('h3:has-text("Backlog")') })
     const backlogCards = backlogColumn.locator('.bg-card.border')
     const backlogCount = await backlogCards.count()
@@ -107,15 +109,15 @@ test.describe('command-center kanban bord', () => {
     expect(cardTitle).toBeTruthy()
     expect(boardLabel).toBeTruthy()
 
-    // Sleep naar de Doing-kolom
-    const doingColumn = page.locator('div.bg-muted\\/50', { has: page.locator('h3:has-text("Doing")') })
+    // Sleep naar de Waiting-kolom
+    const waitingColumn = page.locator('div.bg-muted\\/50', { has: page.locator('h3:has-text("Waiting")') })
     await sourceCard.hover()
     await page.mouse.down()
-    await doingColumn.hover()
+    await waitingColumn.hover()
     await page.mouse.up()
 
-    // Optimistische update: kaart is nu in Doing zichtbaar (of verdwenen bij Done-regel)
-    await expect(doingColumn.locator(`span.truncate:has-text("${cardTitle}")`)).toBeVisible({ timeout: 5000 })
+    // Optimistische update: kaart is nu in Waiting zichtbaar (of verdwenen bij Done-regel)
+    await expect(waitingColumn.locator(`span.truncate:has-text("${cardTitle}")`)).toBeVisible({ timeout: 5000 })
 
     // Zoek het bronbord via de sidebar en verifieer de sync aldaar
     const boardLink = page.locator(`aside a:has-text("${boardLabel}"), nav a:has-text("${boardLabel}")`).first()
@@ -123,11 +125,11 @@ test.describe('command-center kanban bord', () => {
       await boardLink.click()
       await page.waitForLoadState('networkidle')
 
-      // De kaart moet op het bronbord in Doing liggen (mutatie persistent zichtbaar)
-      const doingOnBoard = page.locator('h3:has-text("Doing")').first()
-      await expect(doingOnBoard).toBeVisible()
+      // De kaart moet op het bronbord in Waiting liggen (mutatie persistent zichtbaar)
+      const waitingOnBoard = page.locator('h3:has-text("Waiting")').first()
+      await expect(waitingOnBoard).toBeVisible()
       await expect(
-        page.locator(`h3:has-text("Doing") ~ * span:has-text("${cardTitle}")`).first()
+        page.locator(`h3:has-text("Waiting") ~ * span:has-text("${cardTitle}")`).first()
       ).toBeVisible({ timeout: 5000 })
     }
   })

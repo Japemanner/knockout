@@ -433,10 +433,10 @@ test.describe('kaart archiveren', () => {
 
 // ============================================================
 // Board pagina kolom-volgorde — nested query met foreignTable ordering
-// Feature 021: vaste kolommen Backlog/Doing/Done (Review is weggehaald)
+// Feature 021 + 032: vaste kolommen Backlog/Doing/Waiting/Done
 // ============================================================
 test.describe('bordpagina kolom-volgorde', () => {
-  test('kolommen tonen in de juiste volgorde (Backlog, Doing, Done)', async ({ page }) => {
+  test('kolommen tonen in de juiste volgorde (Backlog, Doing, Waiting, Done)', async ({ page }) => {
     await page.goto('/boards')
     if (skipIfNotLoggedIn(page)) return
 
@@ -462,9 +462,10 @@ test.describe('bordpagina kolom-volgorde', () => {
     // Als de eerste kolom "Backlog" is, verifieer de vaste volgorde
     if (names[0]?.trim() === 'Backlog') {
       expect(names[1]?.trim()).toBe('Doing')
-      if (count >= 3) expect(names[2]?.trim()).toBe('Done')
-      // Vaste structuur: nooit meer dan drie kolommen
-      expect(count).toBe(3)
+      expect(names[2]?.trim()).toBe('Waiting')
+      expect(names[3]?.trim()).toBe('Done')
+      // Vaste structuur: nooit meer dan vier kolommen
+      expect(count).toBe(4)
     }
     // Als de volgorde anders is (aangepast bord), verify alleen dat
     // de kolommen niet leeg zijn en uniek

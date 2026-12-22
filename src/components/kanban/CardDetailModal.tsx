@@ -29,7 +29,6 @@ interface CardDetailModalProps {
     url: string | null
     is_starred: boolean
     is_archived: boolean
-    deadline: string | null
     parent_id: string | null
     column_id: string
   }
@@ -43,7 +42,6 @@ export function CardDetailModal({ open, onOpenChange, card, allCards, columns, o
   const [title, setTitle] = useState(card.title)
   const [description, setDescription] = useState(card.description ?? '')
   const [url, setUrl] = useState(card.url ?? '')
-  const [deadline, setDeadline] = useState(card.deadline?.split('T')[0] ?? '')
   const [isStarred, setIsStarred] = useState(card.is_starred)
   const [isSaving, setIsSaving] = useState(false)
   const [isSaved, setIsSaved] = useState(false)
@@ -56,7 +54,6 @@ export function CardDetailModal({ open, onOpenChange, card, allCards, columns, o
     setTitle(card.title)
     setDescription(card.description ?? '')
     setUrl(card.url ?? '')
-    setDeadline(card.deadline?.split('T')[0] ?? '')
     setIsStarred(card.is_starred)
     setIsSaving(false)
     setIsSaved(false)
@@ -74,7 +71,7 @@ export function CardDetailModal({ open, onOpenChange, card, allCards, columns, o
         savedTimerRef.current = null
       }
     }
-  }, [title, description, url, deadline, isStarred, isSaved])
+  }, [title, description, url, isStarred, isSaved])
 
   useEffect(() => {
     return () => {
@@ -109,7 +106,6 @@ export function CardDetailModal({ open, onOpenChange, card, allCards, columns, o
       title,
       description: description || undefined,
       url: url || undefined,
-      deadline: deadline || undefined,
     })
     setIsSaving(false)
 
@@ -200,11 +196,6 @@ export function CardDetailModal({ open, onOpenChange, card, allCards, columns, o
                   <div key={sub.id} className="text-sm bg-muted/50 rounded px-2 py-1 flex items-center gap-2">
                     {sub.is_starred && <Star className="h-3 w-3 fill-yellow-500 text-yellow-500 flex-shrink-0" />}
                     <span className="truncate">{sub.title}</span>
-                    {sub.deadline && (
-                      <span className="text-xs text-muted-foreground flex-shrink-0">
-                        {new Date(sub.deadline).toLocaleDateString('nl-NL')}
-                      </span>
-                    )}
                   </div>
                 ))}
               </div>
@@ -237,11 +228,6 @@ export function CardDetailModal({ open, onOpenChange, card, allCards, columns, o
                 <ReactMarkdown remarkPlugins={[remarkGfm]}>{description}</ReactMarkdown>
               </div>
             )}
-          </div>
-
-          <div>
-            <label className="text-xs text-muted-foreground mb-1 block">Deadline</label>
-            <Input type="date" value={deadline} onChange={(e) => setDeadline(e.target.value)} />
           </div>
 
           <div className="flex items-center justify-between pt-4 border-t">

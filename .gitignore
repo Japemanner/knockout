@@ -2,13 +2,16 @@ node_modules/
 dist/
 .next/
 .env.local
-CLAUDE.local.md
+.env.*.local
+*.log
+coverage/
 tsconfig.tsbuildinfo
+CLAUDE.local.md
 
 .gstack/
 
 test-results/
 playwright-report/
 
-test-results/
-playwright-report/
+.DS_Store
+Thumbs.db

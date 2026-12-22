@@ -15,12 +15,13 @@ import {
 } from '@dnd-kit/core'
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable'
 import { moveCard, reorderCards, moveCardToBoard, moveCardUnderParent, moveCardOutOfParent } from '@/actions/cards'
+import type { ColumnStatus } from '@/lib/kanban/status'
 import type { Card } from '@/types/database.types'
 
 interface UseKanbanDragProps {
   boardId: string
   otherBoards: { id: string; name: string }[]
-  columns: { id: string; name: string }[]
+  columns: { id: string; name: string; status: ColumnStatus }[]
   cards: Card[]
   onCardsChange: (cards: Card[]) => void
 }
@@ -172,8 +173,8 @@ export function useKanbanDrag({ otherBoards, columns, cards, onCardsChange }: Us
           ? targetColumnCards.findIndex((c) => c.id === overCard.id)
           : targetColumnCards.length
 
-        const targetColumnName = columns.find((c) => c.id === targetColumnId)?.name?.toLowerCase()
-        const isDoneColumn = targetColumnName === 'done'
+        const targetColumnStatus = columns.find((c) => c.id === targetColumnId)?.status
+        const isDoneColumn = targetColumnStatus === 'done'
 
         const updatedCard = {
           ...activeCardData,

@@ -15,7 +15,7 @@ const CardDetailModal = dynamic(() =>
   { ssr: false }
 )
 
-const COLUMN_NAMES: StarredTargetColumn[] = ['Backlog', 'Doing', 'Done']
+const COLUMN_NAMES: StarredTargetColumn[] = ['Backlog', 'Doing', 'Waiting', 'Done']
 
 interface StarredKanbanSectionProps {
   cards: StarredKanbanCard[]
@@ -25,6 +25,7 @@ interface StarredKanbanSectionProps {
 export function mapToCcColumn(columnName: string): StarredTargetColumn {
   const normalized = columnName.trim().toLowerCase()
   if (normalized === 'doing') return 'Doing'
+  if (normalized === 'waiting') return 'Waiting'
   if (normalized === 'done') return 'Done'
   return 'Backlog'
 }
@@ -59,11 +60,6 @@ function StarredBoardCard({
         <span className="truncate flex-1">{card.title}</span>
         {hasDetails && <Paperclip className="h-3 w-3 text-muted-foreground flex-shrink-0" />}
       </div>
-      {card.deadline && (
-        <p className="text-xs text-muted-foreground mt-1">
-          {new Date(card.deadline).toLocaleDateString('nl-NL')}
-        </p>
-      )}
     </div>
   )
 }
@@ -117,6 +113,7 @@ export function StarredKanbanSection({ cards, boardColumns }: StarredKanbanSecti
     const grouped: Record<StarredTargetColumn, StarredKanbanCard[]> = {
       Backlog: [],
       Doing: [],
+      Waiting: [],
       Done: [],
     }
     for (const card of localCards) {
@@ -140,18 +137,23 @@ export function StarredKanbanSection({ cards, boardColumns }: StarredKanbanSecti
     setLocalCards((prev) =>
       prev.map((c) => {
         if (c.id !== updatedCard.id) return c
+        // De status volgt de kolom: bij een verplaatsing via het venster
+        // ("Naar Waiting") nemen we de nieuwe kolom en status over.
+        const nextColumn = (boardColumns[c.boardId] ?? []).find((col) => col.id === updatedCard.column_id)
         return {
           ...c,
           title: updatedCard.title,
           description: updatedCard.description,
           url: updatedCard.url,
-          deadline: updatedCard.deadline,
           position: updatedCard.position,
+          ...(nextColumn
+            ? { sourceColumnName: nextColumn.name, status: nextColumn.status }
+            : {}),
           is_starred: updatedCard.is_starred ? (true as const) : undefined,
         }
       }).filter((c): c is StarredKanbanCard => c !== undefined && 'is_starred' in c && c.is_starred !== undefined),
     )
-  }, [])
+  }, [boardColumns])
 
   const handleCardDeleted = useCallback((cardId: string) => {
     setLocalCards((prev) => prev.filter((c) => c.id !== cardId && c.id !== `subtask-${cardId}`))
@@ -276,7 +278,6 @@ export function StarredKanbanSection({ cards, boardColumns }: StarredKanbanSecti
             url: selectedCard.url,
             is_starred: selectedCard.is_starred,
             is_archived: false,
-            deadline: selectedCard.deadline,
             parent_id: null,
             column_id: '',
           }}

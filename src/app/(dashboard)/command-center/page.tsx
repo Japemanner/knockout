@@ -2,6 +2,7 @@ import { createClient, getUserId } from '@/lib/supabase/server'
 import { redirect } from 'next/navigation'
 import { CommandCenterClient } from '@/components/command-center/CommandCenterClient'
 import { getProfile } from '@/lib/supabase/profile'
+import type { ColumnStatus } from '@/lib/kanban/status'
 
 export interface StarredKanbanSubtask {
   id: string
@@ -15,7 +16,7 @@ export interface StarredKanbanCard {
   title: string
   description: string | null
   url: string | null
-  deadline: string | null
+  status: ColumnStatus
   is_starred: true
   boardId: string
   boardName: string
@@ -26,7 +27,7 @@ export interface StarredKanbanCard {
 
 export type StarredBoardColumns = Record<
   string,
-  { id: string; name: string; position: number }[]
+  { id: string; name: string; position: number; status: ColumnStatus }[]
 >
 
 interface StarredCardRow {
@@ -34,7 +35,6 @@ interface StarredCardRow {
   title: string
   description: string | null
   url: string | null
-  deadline: string | null
   position: number
   is_starred: boolean
   column_id: string
@@ -42,6 +42,7 @@ interface StarredCardRow {
     id: string
     name: string
     position: number
+    status: ColumnStatus
     board_id: string
     kk_boards: { id: string; name: string }
   } | null
@@ -66,7 +67,7 @@ export default async function CommandCenterPage() {
     supabase
       .from('kk_cards')
       .select(
-        'id, title, description, url, deadline, position, is_starred, column_id, kk_columns!inner(id, name, position, board_id, kk_boards!inner(id, name))',
+        'id, title, description, url, position, is_starred, column_id, kk_columns!inner(id, name, position, status, board_id, kk_boards!inner(id, name))',
       )
       .eq('is_starred', true)
       .eq('is_archived', false)
@@ -88,13 +89,13 @@ export default async function CommandCenterPage() {
     starredIds.length > 0
       ? supabase
           .from('kk_columns')
-          .select('id, name, position, board_id')
+          .select('id, name, position, status, board_id')
           .in(
             'board_id',
             rows.map((card) => card.kk_columns?.board_id).filter((id): id is string => !!id),
           )
           .order('position')
-      : Promise.resolve({ data: [] as { id: string; name: string; position: number; board_id: string }[] | null }),
+      : Promise.resolve({ data: [] as { id: string; name: string; position: number; status: ColumnStatus; board_id: string }[] | null }),
   ])
 
   const subtasksByParent = new Map<string, StarredKanbanSubtask[]>()
@@ -105,9 +106,9 @@ export default async function CommandCenterPage() {
   }
 
   const boardColumns: StarredBoardColumns = {}
-  for (const col of (columnRows ?? []) as { id: string; name: string; position: number; board_id: string }[]) {
+  for (const col of (columnRows ?? []) as { id: string; name: string; position: number; status: ColumnStatus; board_id: string }[]) {
     const list = boardColumns[col.board_id] ?? []
-    list.push({ id: col.id, name: col.name, position: col.position })
+    list.push({ id: col.id, name: col.name, position: col.position, status: col.status })
     boardColumns[col.board_id] = list
   }
 
@@ -118,7 +119,7 @@ export default async function CommandCenterPage() {
       title: card.title,
       description: card.description,
       url: card.url,
-      deadline: card.deadline,
+      status: card.kk_columns!.status,
       is_starred: true,
       boardId: card.kk_columns!.kk_boards.id,
       boardName: card.kk_columns!.kk_boards.name,
