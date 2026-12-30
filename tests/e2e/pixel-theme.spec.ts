@@ -4,8 +4,8 @@ import { test, expect } from '@playwright/test'
 // en de onderbalk alleen op mobiel. Tests achter de login slaan over zonder sessie.
 
 const ASSETS = [
-  'dorp-dag', 'dorp-nacht', 'veld-dag', 'veld-nacht',
-  'gras-dag', 'gras-nacht', 'plant-1', 'plant-2', 'plant-3', 'handschoen',
+  'dorp-dag', 'dorp-nacht', 'ring-dag', 'ring-nacht',
+  'gras-dag', 'gras-nacht', 'voortgang-1', 'voortgang-2', 'voortgang-3', 'handschoen',
 ]
 
 function skipIfNotLoggedIn(page: import('@playwright/test').Page) {

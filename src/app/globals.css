@@ -37,7 +37,7 @@
     --pixel-ground: url('/pixel/gras-dag.png');
     --pixel-ground-color: 90 55% 65%;
     --pixel-village: url('/pixel/dorp-dag.png');
-    --pixel-field: url('/pixel/veld-dag.png');
+    --pixel-ring: url('/pixel/ring-dag.png');
   }
 
   .dark {
@@ -69,7 +69,7 @@
     --pixel-ground: url('/pixel/gras-nacht.png');
     --pixel-ground-color: 168 35% 17%;
     --pixel-village: url('/pixel/dorp-nacht.png');
-    --pixel-field: url('/pixel/veld-nacht.png');
+    --pixel-ring: url('/pixel/ring-nacht.png');
   }
 }
 
