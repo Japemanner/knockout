@@ -1,13 +1,11 @@
+import { PixelHero } from '@/components/pixel/PixelHero'
 import { Skeleton } from '@/components/ui/skeleton'
 
 export default function KilometerLoading() {
   return (
     <div className="mx-auto max-w-5xl space-y-6">
-      <div className="flex items-center justify-between gap-4">
-        <div className="space-y-2">
-          <Skeleton className="h-8 w-56" />
-          <Skeleton className="h-4 w-80 max-w-full" />
-        </div>
+      <PixelHero scene="km" />
+      <div className="flex justify-end">
         <Skeleton className="h-9 w-24" />
       </div>
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">

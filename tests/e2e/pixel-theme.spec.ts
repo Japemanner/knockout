@@ -5,6 +5,11 @@ import { test, expect } from '@playwright/test'
 
 const ASSETS = [
   'dorp-dag', 'dorp-nacht', 'ring-dag', 'ring-nacht',
+  'borden-dag', 'borden-nacht',
+  'crud-dag', 'crud-nacht',
+  'km-dag', 'km-nacht',
+  'content-dag', 'content-nacht',
+  'instellingen-dag', 'instellingen-nacht',
   'gras-dag', 'gras-nacht', 'voortgang-1', 'voortgang-2', 'voortgang-3', 'handschoen',
 ]
 
@@ -61,7 +66,7 @@ test.describe('pixelthema', () => {
 
   test('geen horizontale overloop op telefoonbreedte', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 })
-    for (const path of ['/command-center', '/uren', '/km', '/boards', '/content', '/crud']) {
+    for (const path of ['/command-center', '/uren', '/km', '/boards', '/content', '/crud', '/settings']) {
       await page.goto(path)
       if (skipIfNotLoggedIn(page)) return
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)

@@ -1,6 +1,7 @@
 'use client'
 
 import { useMemo, useState } from 'react'
+import { PixelHero } from '@/components/pixel/PixelHero'
 import { PrivacyToggle } from '@/components/hours/PrivacyToggle'
 import { MileageDashboard } from '@/components/mileage/MileageDashboard'
 import { TripEntryForm, type ReuseRouteRequest } from '@/components/mileage/TripEntryForm'
@@ -25,13 +26,12 @@ export function MileageView() {
 
   return (
     <div className="max-w-5xl mx-auto space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold">Kilometerregistratie</h1>
-          <p className="text-muted-foreground">
-            Leg zakelijke ritten vast en houd bij wat de BV nog moet vergoeden
-          </p>
-        </div>
+      <PixelHero
+        scene="km"
+        title="Kilometerregistratie"
+        subtitle="Leg zakelijke ritten vast en houd bij wat de BV nog moet vergoeden"
+      />
+      <div className="flex justify-end">
         <PrivacyToggle />
       </div>
 

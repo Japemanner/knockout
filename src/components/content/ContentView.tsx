@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { PixelHero } from '@/components/pixel/PixelHero'
 import { Settings2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
@@ -106,9 +107,8 @@ export function ContentView() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-4">
+      <PixelHero scene="content" title="Content" subtitle="Je ideeën en posts" />
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-lg font-semibold">Content</h1>
-
         <div role="tablist" aria-label="Content weergaven" className="inline-flex rounded-md border p-0.5">
           {TABS.map((tab, index) => {
             const selected = view === tab.id
