@@ -23,9 +23,9 @@ function StatCard({
 }) {
   return (
     <Card>
-      <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-        <CardTitle className="text-sm font-medium">{title}</CardTitle>
-        <span className="text-muted-foreground">{icon}</span>
+      <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2">
+        <CardTitle className="min-w-0 font-sans text-sm font-medium">{title}</CardTitle>
+        <span className="shrink-0 text-muted-foreground">{icon}</span>
       </CardHeader>
       <CardContent>
         <div className="text-2xl font-bold" data-testid={testId}>{value}</div>

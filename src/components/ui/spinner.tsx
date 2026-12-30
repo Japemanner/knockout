@@ -5,7 +5,7 @@ type SpinnerProps = React.HTMLAttributes<HTMLDivElement>
 function Spinner({ className, ...props }: SpinnerProps) {
   return (
     <div
-      className={cn("h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent", className)}
+      className={cn("h-4 w-4 animate-spin rounded-circle border-2 border-current border-t-transparent", className)}
       role="status"
       {...props}
     />

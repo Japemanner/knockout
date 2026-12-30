@@ -43,7 +43,7 @@ export function BoardCard({ id, name, is_inbox }: BoardCardProps) {
         <Link href={`/boards/${id}`}>
           <Card className="hover:border-primary transition-colors cursor-pointer h-full">
             <CardHeader>
-              <CardTitle className="text-lg flex items-center gap-2 pr-8">
+              <CardTitle className="font-sans text-lg flex items-center gap-2 pr-8">
                 <FolderKanban className="h-5 w-5 text-muted-foreground" />
                 {name}
               </CardTitle>

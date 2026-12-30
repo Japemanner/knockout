@@ -1,5 +1,6 @@
 'use client'
 
+import { PixelHero } from '@/components/pixel/PixelHero'
 import { useAuthStore } from '@/store/authStore'
 import { StarredKanbanSection } from '@/components/command-center/StarredKanbanSection'
 import { PrioritiesSection } from '@/components/command-center/PrioritiesSection'
@@ -19,9 +20,12 @@ export function CommandCenterClient({
   const displayName = firstName || profile?.full_name?.split(' ')[0] || 'gebruiker'
 
   return (
-    <div>
-      <h1 className="text-2xl font-bold mb-1">Welkom terug, {displayName}</h1>
-      <p className="text-muted-foreground mb-8">Hier is een overzicht van je omgeving</p>
+    <div className="space-y-6">
+      <PixelHero
+        scene="village"
+        title={`Welkom terug, ${displayName}`}
+        subtitle="Hier is een overzicht van je omgeving"
+      />
 
       <div className="space-y-6">
         <PrioritiesSection />

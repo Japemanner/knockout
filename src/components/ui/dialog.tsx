@@ -19,7 +19,7 @@ const Dialog = ({ open, onOpenChange, children }: { open: boolean; onOpenChange:
         <div
           role="dialog"
           aria-modal="true"
-          className="relative w-full max-w-lg max-h-[85vh] overflow-auto rounded-lg border bg-background shadow-lg pointer-events-auto"
+          className="relative w-full max-w-lg max-h-[85vh] overflow-auto pixel-panel bg-background pointer-events-auto"
           onClick={(e) => e.stopPropagation()}
         >
           {children}
@@ -30,7 +30,7 @@ const Dialog = ({ open, onOpenChange, children }: { open: boolean; onOpenChange:
 }
 
 const DialogHeader = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
-  <div className={cn("flex flex-col space-y-1.5 p-6 pb-0", className)} {...props} />
+  <div className={cn("flex flex-col space-y-1.5 p-4 pb-0", className)} {...props} />
 )
 
 const DialogTitle = ({ className, ...props }: React.HTMLAttributes<HTMLHeadingElement>) => (
@@ -42,11 +42,11 @@ const DialogDescription = ({ className, ...props }: React.HTMLAttributes<HTMLPar
 )
 
 const DialogContent = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
-  <div className={cn("p-6", className)} {...props} />
+  <div className={cn("p-4", className)} {...props} />
 )
 
 const DialogFooter = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
-  <div className={cn("flex items-center justify-end gap-2 p-6 pt-0", className)} {...props} />
+  <div className={cn("flex items-center justify-end gap-2 p-4 pt-0", className)} {...props} />
 )
 
 export { Dialog, DialogHeader, DialogTitle, DialogDescription, DialogContent, DialogFooter }

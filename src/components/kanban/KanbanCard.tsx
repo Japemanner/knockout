@@ -121,7 +121,7 @@ export function KanbanCard({ card, subtasks, onClick, onToggleStar }: KanbanCard
           )}
         </div>
         {hasSubtasks && (
-          <p className="text-[10px] text-muted-foreground mt-1">
+          <p className="text-xs text-muted-foreground mt-1">
             {subtasks.length} subtaak{subtasks.length !== 1 ? 'en' : ''}
           </p>
         )}

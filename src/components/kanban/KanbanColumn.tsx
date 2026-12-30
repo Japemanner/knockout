@@ -66,7 +66,7 @@ export function KanbanColumn({
       ref={setNodeRef}
       data-testid={`column-${column.status}`}
       data-column-status={column.status}
-      className={`flex-shrink-0 bg-muted/50 rounded-lg transition-colors ${
+      className={`flex-shrink-0 bg-muted border border-input rounded-lg transition-colors ${
         isOver ? 'ring-2 ring-primary/50 bg-muted/80' : ''
       } ${collapsed ? 'min-w-[60px] max-w-[80px]' : 'min-w-[280px] max-w-[320px]'}`}
     >
@@ -87,7 +87,7 @@ export function KanbanColumn({
             <span className="min-w-0 flex-1">
               <h3 className="font-medium text-sm truncate">{column.name}</h3>
               {!collapsed && (
-                <p className="text-[10px] text-muted-foreground truncate" data-testid="column-status">
+                <p className="text-xs text-muted-foreground truncate" data-testid="column-status">
                   {statusLabel(column.status)}
                 </p>
               )}

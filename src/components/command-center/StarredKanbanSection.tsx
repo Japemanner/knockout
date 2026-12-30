@@ -51,7 +51,7 @@ function StarredBoardCard({
       }`}
     >
       <div className="flex items-center justify-between gap-2 mb-1">
-        <span className="text-[10px] uppercase tracking-wide text-muted-foreground truncate">
+        <span className="text-xs uppercase tracking-wide text-muted-foreground truncate">
           {card.boardName}
         </span>
         <Star className="h-3 w-3 fill-yellow-500 text-yellow-500 flex-shrink-0" />
@@ -256,7 +256,7 @@ export function StarredKanbanSection({ cards, boardColumns }: StarredKanbanSecti
             {activeCard && (
               <div className="bg-card border rounded-md p-3 text-sm shadow-lg rotate-2">
                 <div className="flex items-center justify-between gap-2 mb-1">
-                  <span className="text-[10px] uppercase tracking-wide text-muted-foreground">
+                  <span className="text-xs uppercase tracking-wide text-muted-foreground">
                     {activeCard.boardName}
                   </span>
                 </div>

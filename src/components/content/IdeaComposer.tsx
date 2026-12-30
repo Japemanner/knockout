@@ -183,7 +183,7 @@ export function IdeaComposer({ pillars, onCreate, isPending }: IdeaComposerProps
         >
           {detailsOpen ? 'Minder details' : 'Meer details'}
         </button>
-        <span className="text-[11px] text-muted-foreground">
+        <span className="text-xs text-muted-foreground">
           Enter in titel = opslaan · Ctrl/Cmd+Enter = opslaan
         </span>
       </div>

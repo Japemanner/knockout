@@ -4,58 +4,127 @@
 
 @import './theme.css';
 
+/* Thema "16-bit dorp": perkament en hout op gras (licht), dorp bij nacht (donker). */
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 240 10% 3.9%;
-    --card: 0 0% 100%;
-    --card-foreground: 240 10% 3.9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 240 10% 3.9%;
-    --primary: 240 5.9% 10%;
-    --primary-foreground: 0 0% 98%;
-    --secondary: 240 4.8% 95.9%;
-    --secondary-foreground: 240 5.9% 10%;
-    --muted: 240 4.8% 95.9%;
-    --muted-foreground: 240 3.8% 46.1%;
-    --accent: 240 4.8% 95.9%;
-    --accent-foreground: 240 5.9% 10%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 240 5.9% 90%;
-    --input: 240 5.9% 90%;
-    --ring: 240 5.9% 10%;
-    --radius: 0.5rem;
+    --background: 42 88% 87%;
+    --foreground: 16 49% 15%;
+    --card: 42 88% 87%;
+    --card-foreground: 16 49% 15%;
+    --popover: 42 88% 87%;
+    --popover-foreground: 16 49% 15%;
+    --primary: 356 65% 46%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 40 77% 75%;
+    --secondary-foreground: 16 49% 15%;
+    --muted: 41 68% 77%;
+    --muted-foreground: 20 55% 25%;
+    --accent: 43 82% 77%;
+    --accent-foreground: 16 49% 15%;
+    --destructive: 352 76% 28%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 33 50% 57%;
+    --input: 24 50% 38%;
+    --ring: 33 100% 38%;
+    --radius: 0px;
+
+    --outline: 16 49% 15%;
+    --wood: 23 51% 31%;
+    --wood-dark: 20 48% 24%;
+    --wood-light: 29 66% 60%;
+    --wood-foreground: 42 88% 87%;
+    --pixel-frame: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAA20lEQVR42mNkgAIrOZH/DEMIHHv0hpGBgYGBiWGIA0ZYyC+qcWFgYGBgEJFTGBIO90qbwzAsYoAFXYBf/hEKf9fcRwPqQLdkORR+dd4pFP6Qj4FRDwy6PICe5g9efDGwLpw70mIAF2jbfYeRng6rclX5P5qJRz0w6oFRD4x6YNQDox4Y9cCoB0Y9MOqBUQ+MemDUA6MeGPXAqAdGPTDqgVEP0AgQPTZK7FjlaAxQGgPoc1KExudpDdDdczDvxWgmHvUANQF8pt5BXWBIOfzAzQ/DJAZgjNHVKgMEAE23JnRvSCLhAAAAAElFTkSuQmCC');
+    --pixel-ground: url('/pixel/gras-dag.png');
+    --pixel-ground-color: 90 55% 65%;
+    --pixel-village: url('/pixel/dorp-dag.png');
+    --pixel-field: url('/pixel/veld-dag.png');
   }
- 
+
   .dark {
-    --background: 240 10% 3.9%;
-    --foreground: 0 0% 98%;
-    --card: 240 10% 3.9%;
-    --card-foreground: 0 0% 98%;
-    --popover: 240 10% 3.9%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 0 0% 98%;
-    --primary-foreground: 240 5.9% 10%;
-    --secondary: 240 3.7% 15.9%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 240 3.7% 15.9%;
-    --muted-foreground: 240 5% 64.9%;
-    --accent: 240 3.7% 15.9%;
-    --accent-foreground: 0 0% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 240 3.7% 15.9%;
-    --input: 240 3.7% 15.9%;
-    --ring: 240 4.9% 83.9%;
+    --background: 22 38% 16%;
+    --foreground: 42 88% 87%;
+    --card: 22 38% 16%;
+    --card-foreground: 42 88% 87%;
+    --popover: 22 38% 16%;
+    --popover-foreground: 42 88% 87%;
+    --primary: 356 60% 48%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 23 40% 26%;
+    --secondary-foreground: 42 88% 87%;
+    --muted: 23 37% 23%;
+    --muted-foreground: 36 51% 73%;
+    --accent: 23 42% 25%;
+    --accent-foreground: 42 88% 87%;
+    --destructive: 6 82% 71%;
+    --destructive-foreground: 12 52% 12%;
+    --border: 26 39% 35%;
+    --input: 28 38% 47%;
+    --ring: 48 100% 68%;
+
+    --outline: 18 47% 6%;
+    --wood: 22 40% 20%;
+    --wood-dark: 20 42% 14%;
+    --wood-light: 27 41% 44%;
+    --pixel-frame: url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAA2klEQVR42mNkgAJRHo7/DEMIvP7yg5GBgYGBiWGIA0ZYyBd6qTMwMDAwSIkJDwmHly44xjAsYoAFXcDB7RcKv3viq4EN6XwxFH5i6WUU/pCPgVEPDLo8gJ7mrz15OaAO7J440mIAF9h/8yMjPR3mqM7/fzQTj3pg1AOjHhj1wKgHRj0w6oFRD4x6YNQDox4Y9cCoB0Y9MOqBUQ+MemDUA6MeoBEgemyU2LHK0RigNAbQ56QIjc/TGmDOkb0czcSjHqAmgM/U60izDymHX3n6c5jEAIwxulplgAAAmV0m6vexSiMAAAAASUVORK5CYII=');
+    --pixel-ground: url('/pixel/gras-nacht.png');
+    --pixel-ground-color: 168 35% 17%;
+    --pixel-village: url('/pixel/dorp-nacht.png');
+    --pixel-field: url('/pixel/veld-nacht.png');
   }
 }
- 
+
 @layer base {
   * {
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply font-sans text-foreground;
+    background: hsl(var(--pixel-ground-color)) var(--pixel-ground) 0 0 / 96px 96px;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-pixel;
+  }
+  /* Lucide-lijnen hoekig en zonder anti-aliasing, zodat ze naast de sprites passen. */
+  svg.lucide {
+    stroke-linecap: square;
+    stroke-linejoin: miter;
+    shape-rendering: crispEdges;
+  }
+}
+
+@layer components {
+  /* Houten kader, inline zodat een dialoog nooit eerst zonder rand verschijnt. Achtergrond loopt niet onder de rand door: de hoekpixels zijn transparant. */
+  .pixel-panel {
+    border: 10px solid transparent;
+    border-image: var(--pixel-frame) 10 / 10px stretch;
+    background-clip: padding-box;
+    image-rendering: pixelated;
+  }
+  /* Knop met lichtrand linksboven en schaduwrand rechtsonder. */
+  .pixel-button {
+    margin: 2px;
+    box-shadow:
+      inset 2px 2px 0 rgb(255 255 255 / 0.4),
+      inset -2px -2px 0 rgb(0 0 0 / 0.35),
+      0 0 0 2px hsl(var(--outline));
+  }
+  .pixel-button:active {
+    box-shadow:
+      inset 2px 2px 0 rgb(0 0 0 / 0.35),
+      0 0 0 2px hsl(var(--outline));
+  }
+  .pixel-button:focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 4px;
+  }
+  .pixel-art {
+    image-rendering: pixelated;
+  }
+  .pixel-scene {
+    background-position: center bottom;
+    background-repeat: repeat-x;
+    image-rendering: pixelated;
   }
 }

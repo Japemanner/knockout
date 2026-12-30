@@ -136,7 +136,7 @@ export function CurrentSection() {
         <CardTitle className="flex items-center gap-2 text-base">
           <Clock className="h-4 w-4 text-yellow-600" />
           Current
-          <Badge variant="outline" className="text-yellow-700 border-yellow-400 dark:text-yellow-400">
+          <Badge variant="outline" className="text-yellow-900 border-yellow-500 dark:text-yellow-400">
             {entries.length} open
           </Badge>
         </CardTitle>

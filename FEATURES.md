@@ -2,6 +2,24 @@
 
 Auto-maintained by @feature-tracker. Laatste bovenaan.
 
+## pixelthema "16-bit dorp" (2026-12-30)
+
+**Branch**: `claude/project-thread-0qd7ke`
+
+De hele app heeft een pixel-art-stijl: perkament en hout op gras in licht, hetzelfde dorp bij nacht in donker. Command Center en Uren hebben een illustratie als paginakop; bij elke opdrachtgever groeit een gewas mee met de voortgang (tot 50% kiem, daarna plant, bij 100% oogst). Op mobiel is er een vaste onderbalk met vijf schermen; CRUD, instellingen en externe links blijven in het menu, dat nu rechtsboven zit. Geen wijzigingen aan data, queries of server actions.
+
+**Nieuwe bestanden**:
+- `public/pixel/*.png` - sprites, scenes (dag/nacht) en grastegels
+- `src/components/pixel/` - `PixelHero`, `PixelIcon`, `CropSprite`
+- `tests/e2e/pixel-theme.spec.ts` - sprites, lettertypes, onderbalk, geen horizontale overloop op telefoonbreedte
+
+**Aangepaste bestanden**:
+- `src/app/globals.css`, `tailwind.config.ts` - kleurtokens, rechte hoeken, randen van 2px, grotere tekstschaal, `.pixel-panel` en `.pixel-button`
+- `src/app/layout.tsx` - Jersey 20 (tekst en cijfers) en Pixelify Sans (vaste koppen) via `next/font`. Door de gebruiker ingevoerde namen staan bewust in Jersey 20: in Pixelify lijken C en O, en 4 en 5, te veel op andere tekens
+- `src/components/ui/*`, `src/components/layout/AppShell.tsx` - kaders, knoppen, navigatie
+
+**Test**: zie de pull request.
+
 ## fix weekomzet en projectdoelen in Uren (2026-12-30)
 
 Twee rekenfouten op `/uren`. (1) De weekomzet miste dagen buiten de huidige maand, omdat de query alleen de maand ophaalde; het venster is nu de vereniging van week en maand. (2) Een opdrachtgever met een projectdoel (`total`) kreeg te weinig uren zodra er ook een actieve week- of maandklant was, omdat de periodegrens van die klanten op alle regels werd toegepast; projectdoelen worden nu apart, onbegrensd en gepagineerd opgehaald (PostgREST kapt anders stil af op 1000 regels).

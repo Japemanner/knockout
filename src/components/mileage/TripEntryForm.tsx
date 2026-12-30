@@ -307,7 +307,7 @@ export function TripEntryForm({ reuseRoute }: { reuseRoute?: ReuseRouteRequest |
                 : 'Vul een afstand en tarief in voor de berekening.'}
             </p>
             {aboveMax && (
-              <p className="text-xs text-amber-600 dark:text-amber-400">
+              <p className="text-xs text-amber-800 dark:text-amber-400">
                 Boven het onbelaste maximum van € {formatRateNL(maxRate)} — het meerdere is belast loon.
               </p>
             )}
@@ -323,7 +323,7 @@ export function TripEntryForm({ reuseRoute }: { reuseRoute?: ReuseRouteRequest |
                 Opslaan...
               </Button>
             ) : saved ? (
-              <span className="text-green-600 dark:text-green-500 inline-flex items-center gap-1 text-sm font-medium">
+              <span className="text-green-800 dark:text-green-500 inline-flex items-center gap-1 text-sm font-medium">
                 <Check className="h-4 w-4" />
                 Opgeslagen
               </span>

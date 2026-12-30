@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useDashboardStats, useRevenueStats, useClients } from '@/hooks/useHours'
 import { EuroSymbol } from '@/components/hours/EuroSymbol'
+import { CropSprite } from '@/components/pixel/CropSprite'
 import { useHoursFilterStore } from '@/store/hoursFilterStore'
 import type { ClientWithProgress } from '@/actions/hours'
 import { cn } from '@/lib/utils'
@@ -13,9 +14,9 @@ function ProgressBar({ percentage }: { percentage: number }) {
   const color =
     percentage >= 100 ? 'bg-green-500' : percentage >= 80 ? 'bg-yellow-500' : 'bg-red-500'
   return (
-    <div className="h-2 w-full rounded-full bg-muted overflow-hidden">
+    <div className="h-4 w-full border-2 border-outline bg-wood-dark overflow-hidden">
       <div
-        className={cn('h-full rounded-full transition-all duration-300', color)}
+        className={cn('h-full transition-all duration-300 shadow-[inset_0_2px_0_rgb(255_255_255/0.45)]', color)}
         style={{ width: `${Math.min(100, percentage)}%` }}
       />
     </div>
@@ -27,18 +28,23 @@ function DashboardCard({ stat }: { stat: ClientWithProgress }) {
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-        <CardTitle className="text-sm font-medium truncate">{stat.name}</CardTitle>
+        <CardTitle className="font-sans text-sm font-medium truncate">{stat.name}</CardTitle>
         <Badge variant="outline">{stat.target_label}</Badge>
       </CardHeader>
       <CardContent className="space-y-2">
-        <div className="flex items-baseline justify-between">
-          <span className="text-2xl font-bold">{stat.current_hours}</span>
-          <span className="text-sm text-muted-foreground">/ {stat.target_hours} uur</span>
+        <div className="flex items-center gap-3">
+          <CropSprite percentage={stat.percentage} />
+          <div className="min-w-0 flex-1 space-y-1">
+            <div className="flex items-baseline justify-between">
+              <span className="text-2xl font-bold">{stat.current_hours}</span>
+              <span className="text-sm text-muted-foreground">/ {stat.target_hours} uur</span>
+            </div>
+            <ProgressBar percentage={stat.percentage} />
+          </div>
         </div>
-        <ProgressBar percentage={stat.percentage} />
         <div className="flex items-center justify-between text-xs">
           <span className="text-muted-foreground">{stat.percentage}%</span>
-          <span className={cn('font-medium', ahead ? 'text-green-600' : 'text-muted-foreground')}>
+          <span className={cn('font-medium', ahead ? 'text-green-800 dark:text-green-400' : 'text-muted-foreground')}>
             {ahead ? 'Target bereikt' : `${(stat.target_hours - stat.current_hours).toFixed(1)} uur te gaan`}
           </span>
         </div>
@@ -64,9 +70,9 @@ function RevenueCard() {
   }
 
   return (
-    <Card className="border-primary/30 bg-primary/5">
+    <Card className="bg-accent">
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-        <CardTitle className="text-sm font-medium truncate">{title}</CardTitle>
+        <CardTitle className="font-sans text-sm font-medium truncate">{title}</CardTitle>
         <Badge variant="secondary">deze periode</Badge>
       </CardHeader>
       <CardContent className="space-y-2">

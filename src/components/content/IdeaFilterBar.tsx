@@ -114,7 +114,7 @@ export function IdeaFilterBar({
                     {option.label}
                   </span>
                   {option.archived && (
-                    <span className="shrink-0 text-[10px] opacity-70">(gearchiveerd)</span>
+                    <span className="shrink-0 text-xs opacity-70">(gearchiveerd)</span>
                   )}
                   <span
                     className="shrink-0 tabular-nums opacity-80"
@@ -153,12 +153,12 @@ function PillarDescription({ pillar }: { pillar: ContentPillar }) {
           {pillar.name}
         </span>
         {pillar.archived && (
-          <span className="text-[11px] text-muted-foreground">(gearchiveerd)</span>
+          <span className="text-xs text-muted-foreground">(gearchiveerd)</span>
         )}
       </div>
 
       <div className="mt-1.5">
-        <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+        <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
           Korte beschrijving
         </p>
         {description ? (

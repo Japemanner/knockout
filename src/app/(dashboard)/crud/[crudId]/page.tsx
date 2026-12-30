@@ -47,7 +47,7 @@ export default async function CrudDetailPage({ params }: { params: Promise<{ cru
             <ArrowLeft className="h-5 w-5" />
           </Link>
           <div>
-            <h1 className="text-2xl font-bold">{crud.name}</h1>
+            <h1 className="font-sans text-2xl font-bold">{crud.name}</h1>
             <p className="text-sm text-muted-foreground">Externe database</p>
           </div>
         </div>
@@ -69,7 +69,7 @@ export default async function CrudDetailPage({ params }: { params: Promise<{ cru
             <ArrowLeft className="h-5 w-5" />
           </Link>
           <div>
-            <h1 className="text-2xl font-bold">{crud.name}</h1>
+            <h1 className="font-sans text-2xl font-bold">{crud.name}</h1>
             <p className="text-sm text-muted-foreground">Geen tabel gekoppeld</p>
           </div>
           <div className="ml-auto">
@@ -118,7 +118,7 @@ export default async function CrudDetailPage({ params }: { params: Promise<{ cru
             <ArrowLeft className="h-5 w-5" />
           </Link>
           <div>
-            <h1 className="text-2xl font-bold">{crud.name}</h1>
+            <h1 className="font-sans text-2xl font-bold">{crud.name}</h1>
             <p className="text-sm text-muted-foreground">Eigen project · {crud.table_name}</p>
           </div>
           <div className="ml-auto">
@@ -141,7 +141,7 @@ export default async function CrudDetailPage({ params }: { params: Promise<{ cru
             <ArrowLeft className="h-5 w-5" />
           </Link>
           <div>
-            <h1 className="text-2xl font-bold">{crud.name}</h1>
+            <h1 className="font-sans text-2xl font-bold">{crud.name}</h1>
             <p className="text-sm text-muted-foreground">
               Eigen project · {crud.table_name} · {metaResult.meta.columns.length} kolommen
             </p>
@@ -172,7 +172,7 @@ export default async function CrudDetailPage({ params }: { params: Promise<{ cru
           <ArrowLeft className="h-5 w-5" />
         </Link>
         <div>
-          <h1 className="text-2xl font-bold">{crud.name}</h1>
+          <h1 className="font-sans text-2xl font-bold">{crud.name}</h1>
           <p className="text-sm text-muted-foreground">
             Eigen project · {crud.table_name} · {metaResult.meta.columns.length} kolommen
           </p>
