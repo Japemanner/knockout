@@ -20,6 +20,16 @@ De hele app heeft een pixel-art-stijl: perkament en hout op gras in licht, hetze
 
 **Test**: zie de pull request.
 
+## fix weekomzet en projectdoelen in Uren (2026-12-30)
+
+Twee rekenfouten op `/uren`. (1) De weekomzet miste dagen buiten de huidige maand, omdat de query alleen de maand ophaalde; het venster is nu de vereniging van week en maand. (2) Een opdrachtgever met een projectdoel (`total`) kreeg te weinig uren zodra er ook een actieve week- of maandklant was, omdat de periodegrens van die klanten op alle regels werd toegepast; projectdoelen worden nu apart, onbegrensd en gepagineerd opgehaald (PostgREST kapt anders stil af op 1000 regels).
+
+**Nieuwe bestanden**:
+- `tests/e2e/hours-stats-logic.spec.ts` - 5 regressietests op de aggregatie, zonder login
+
+**Aangepaste bestanden**:
+- `src/lib/hours/queries.ts` - `fetchRevenueStats`, `fetchDashboardStats`, nieuwe helper `fetchHourRows`
+
 ## board-status-columns (2026-12-22)
 
 **Spec**: `specs/032-board-status-columns/spec.md`

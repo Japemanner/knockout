@@ -155,8 +155,8 @@ export async function fetchRevenueStats(
   supabase: UntypedClient,
   userId: string,
   clientId?: string,
+  now: Date = amsterdamReferenceDate(),
 ): Promise<RevenueStats> {
-  const now = amsterdamReferenceDate()
   const weekStart = startOfWeek(now, { weekStartsOn: 1 })
   const weekEnd = endOfWeek(now, { weekStartsOn: 1 })
   const monthStart = startOfMonth(now)
@@ -167,13 +167,16 @@ export async function fetchRevenueStats(
   const monthStartStr = format(monthStart, 'yyyy-MM-dd')
   const monthEndStr = format(monthEnd, 'yyyy-MM-dd')
 
-  // Fetch entries covering both week and month windows (month is the wider net)
+  // Eén query over week én maand samen: een week kan over de maandgrens lopen,
+  // dus de maand alleen is niet altijd het ruimste venster.
+  const fromStr = weekStartStr < monthStartStr ? weekStartStr : monthStartStr
+  const toStr = weekEndStr > monthEndStr ? weekEndStr : monthEndStr
   let query = supabase
     .from('kk_hour_entries')
     .select('hours, hourly_rate, entry_date')
     .eq('user_id', userId)
-    .gte('entry_date', monthStartStr)
-    .lte('entry_date', monthEndStr)
+    .gte('entry_date', fromStr)
+    .lte('entry_date', toStr)
 
   if (clientId) query = query.eq('client_id', clientId)
 
@@ -186,7 +189,9 @@ export async function fetchRevenueStats(
     const hours = Number(row.hours)
     if (hours <= 0) continue // lopende regels (zonder eindtijd) tellen niet mee
     const revenue = hours * Number(row.hourly_rate)
-    monthRevenue += revenue
+    if (row.entry_date >= monthStartStr && row.entry_date <= monthEndStr) {
+      monthRevenue += revenue
+    }
     if (row.entry_date >= weekStartStr && row.entry_date <= weekEndStr) {
       weekRevenue += revenue
     }
@@ -198,9 +203,49 @@ export async function fetchRevenueStats(
   }
 }
 
+interface HourRow {
+  client_id: string
+  hours: number
+  entry_date: string
+}
+
+const HOUR_ROWS_PAGE_SIZE = 1000
+
+// Haalt alle regels op, in pagina's: PostgREST kapt een antwoord stil af op
+// max-rows (standaard 1000). Geeft null bij een Supabase-fout.
+async function fetchHourRows(
+  supabase: UntypedClient,
+  userId: string,
+  clientIds: string[],
+  fromDate?: string,
+  toDate?: string,
+): Promise<HourRow[] | null> {
+  if (clientIds.length === 0) return []
+
+  const rows: HourRow[] = []
+  for (;;) {
+    let query = supabase
+      .from('kk_hour_entries')
+      .select('client_id, hours, entry_date', { count: 'exact' })
+      .eq('user_id', userId)
+      .in('client_id', clientIds)
+    if (fromDate) query = query.gte('entry_date', fromDate)
+    if (toDate) query = query.lte('entry_date', toDate)
+
+    const { data, count, error } = await query
+      .order('id')
+      .range(rows.length, rows.length + HOUR_ROWS_PAGE_SIZE - 1)
+    if (error || !data) return null
+
+    rows.push(...(data as HourRow[]))
+    if (data.length === 0 || rows.length >= (count ?? 0)) return rows
+  }
+}
+
 export async function fetchDashboardStats(
   supabase: UntypedClient,
   userId: string,
+  now: Date = amsterdamReferenceDate(),
 ): Promise<ClientWithProgress[]> {
   const { data: clientRows, error: clientsError } = await supabase
     .from('kk_clients')
@@ -213,11 +258,14 @@ export async function fetchDashboardStats(
   const clients: Client[] = (clientRows ?? []).filter((c: Client) => !c.archived) as Client[]
   if (clients.length === 0) return []
 
-  // Find the earliest period start and latest period end across all clients (for batch filtering)
-  const now = amsterdamReferenceDate()
+  // Week- en maandklanten delen één begrensde query. Projectdoelen ('total')
+  // hebben geen periodegrens en worden daarom apart en onbegrensd opgehaald.
+  const periodClients = clients.filter((c) => c.target_period !== 'total')
+  const totalClients = clients.filter((c) => c.target_period === 'total')
+
   let earliestStart: Date | null = null
   let latestEnd: Date | null = null
-  for (const client of clients) {
+  for (const client of periodClients) {
     const start = periodStart(client.target_period, now)
     if (start && (!earliestStart || start < earliestStart)) {
       earliestStart = start
@@ -228,22 +276,18 @@ export async function fetchDashboardStats(
     }
   }
 
-  // Single query: fetch client_id + hours + entry_date for all active clients
-  let query = supabase
-    .from('kk_hour_entries')
-    .select('client_id, hours, entry_date')
-    .eq('user_id', userId)
-    .in('client_id', clients.map((c) => c.id))
+  const [periodRows, totalRows] = await Promise.all([
+    fetchHourRows(
+      supabase,
+      userId,
+      periodClients.map((c) => c.id),
+      earliestStart ? format(earliestStart, 'yyyy-MM-dd') : undefined,
+      latestEnd ? format(latestEnd, 'yyyy-MM-dd') : undefined,
+    ),
+    fetchHourRows(supabase, userId, totalClients.map((c) => c.id)),
+  ])
 
-  if (earliestStart) {
-    query = query.gte('entry_date', format(earliestStart, 'yyyy-MM-dd'))
-  }
-  if (latestEnd) {
-    query = query.lte('entry_date', format(latestEnd, 'yyyy-MM-dd'))
-  }
-
-  const { data, error } = await query
-  if (error || !data) {
+  if (!periodRows || !totalRows) {
     return clients.map((client) => ({
       ...client,
       current_hours: 0,
@@ -254,7 +298,7 @@ export async function fetchDashboardStats(
 
   // Build a map of entries per client for aggregation
   const entriesByClient = new Map<string, Array<{ hours: number; entry_date: string }>>()
-  for (const row of data as Array<{ client_id: string; hours: number; entry_date: string }>) {
+  for (const row of [...periodRows, ...totalRows]) {
     if (!entriesByClient.has(row.client_id)) {
       entriesByClient.set(row.client_id, [])
     }
