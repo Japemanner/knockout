@@ -25,7 +25,7 @@ export function MileageView() {
 
   return (
     <div className="max-w-5xl mx-auto space-y-6">
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold">Kilometerregistratie</h1>
           <p className="text-muted-foreground">

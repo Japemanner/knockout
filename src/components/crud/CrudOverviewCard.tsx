@@ -64,7 +64,7 @@ export function CrudOverviewCard({ id, name, table_name, interaction_type, categ
         <Link href={`/crud/${id}`}>
           <Card className="hover:border-primary transition-colors cursor-pointer h-full">
             <CardHeader>
-              <CardTitle className="text-lg flex items-center gap-2 pr-16">
+              <CardTitle className="font-sans text-lg flex items-center gap-2 pr-16">
                 {interaction_type === 'formulier' ? (
                   <FormInput className="h-5 w-5 text-muted-foreground" />
                 ) : (

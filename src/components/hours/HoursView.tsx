@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { PixelHero } from '@/components/pixel/PixelHero'
 import { Button } from '@/components/ui/button'
 import { HoursDashboard } from '@/components/hours/HoursDashboard'
 import { HoursEntryForm } from '@/components/hours/HoursEntryForm'
@@ -15,18 +16,17 @@ export function HoursView() {
 
   return (
     <div className="max-w-5xl mx-auto space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold">Urenregistratie</h1>
-          <p className="text-muted-foreground">Houd je gewerkte uren per opdrachtgever bij</p>
-        </div>
-        <div className="flex items-center gap-2">
-          <PrivacyToggle />
-          <Button variant="outline" onClick={() => setManageOpen(true)}>
-            <Settings2 className="h-4 w-4 mr-2" />
-            Beheer opdrachtgevers
-          </Button>
-        </div>
+      <PixelHero
+        scene="field"
+        title="Urenregistratie"
+        subtitle="Houd je gewerkte uren per opdrachtgever bij"
+      />
+      <div className="flex items-center justify-end gap-2">
+        <PrivacyToggle />
+        <Button variant="outline" onClick={() => setManageOpen(true)}>
+          <Settings2 className="h-4 w-4 mr-2" />
+          Beheer opdrachtgevers
+        </Button>
       </div>
 
       {/* Sectie 1: Dashboard */}

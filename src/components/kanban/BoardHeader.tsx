@@ -17,7 +17,7 @@ export function BoardHeader({
         <Link href="/boards" className="text-muted-foreground hover:text-foreground">
           <ArrowLeft className="h-5 w-5" />
         </Link>
-        <h1 className="text-2xl font-bold">{boardName}</h1>
+        <h1 className="font-sans text-2xl font-bold">{boardName}</h1>
       </div>
       <Button
         variant="outline"

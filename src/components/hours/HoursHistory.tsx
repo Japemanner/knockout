@@ -448,7 +448,7 @@ export function HoursHistory() {
                           <div className="flex items-center gap-2 flex-wrap">
                             <Badge variant="secondary">{entry.client_name}</Badge>
                             {!entry.end_time ? (
-                              <Badge variant="outline" className="text-yellow-700 border-yellow-400 dark:text-yellow-400">
+                              <Badge variant="outline" className="text-yellow-900 border-yellow-500 dark:text-yellow-400">
                                 Eindtijd open
                               </Badge>
                             ) : (

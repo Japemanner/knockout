@@ -8,14 +8,14 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant = "default", size = "default", ...props }, ref) => {
-    const baseStyles = "inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
+    const baseStyles = "inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50"
     const variants: Record<string, string> = {
-      default: "bg-primary text-primary-foreground shadow hover:bg-primary/90",
-      destructive: "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",
-      outline: "border border-input bg-background shadow-sm hover:bg-accent hover:text-accent-foreground",
-      secondary: "bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80",
-      ghost: "hover:bg-accent hover:text-accent-foreground",
-      link: "text-primary underline-offset-4 hover:underline",
+      default: "pixel-button bg-primary text-primary-foreground hover:brightness-110",
+      destructive: "pixel-button bg-destructive text-destructive-foreground hover:brightness-110",
+      outline: "pixel-button bg-background text-foreground hover:bg-accent hover:text-accent-foreground",
+      secondary: "pixel-button bg-secondary text-secondary-foreground hover:brightness-105",
+      ghost: "focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring hover:bg-accent hover:text-accent-foreground",
+      link: "focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring text-primary underline-offset-4 hover:underline",
     }
     const sizes: Record<string, string> = {
       default: "h-9 px-4 py-2",

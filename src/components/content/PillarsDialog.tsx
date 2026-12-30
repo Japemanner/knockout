@@ -222,9 +222,9 @@ function PillarRow({ pillar }: { pillar: ContentPillar }) {
       </div>
 
       <div className="mt-2 flex flex-wrap items-center gap-1.5">
-        <span className="mr-1 text-[11px] text-muted-foreground">Kleur</span>
+        <span className="mr-1 text-xs text-muted-foreground">Kleur</span>
         <ColorSwatches selected={color} onSelect={setColor} />
-        {pillar.archived && <span className="ml-2 text-[11px] text-muted-foreground">(gearchiveerd)</span>}
+        {pillar.archived && <span className="ml-2 text-xs text-muted-foreground">(gearchiveerd)</span>}
       </div>
     </div>
   )

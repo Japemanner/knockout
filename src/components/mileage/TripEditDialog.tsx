@@ -241,7 +241,7 @@ export function TripEditDialog({
             : 'Vul een afstand en tarief in voor de berekening.'}
         </p>
         {rate !== null && rate > maxRate && (
-          <p className="text-xs text-amber-600 dark:text-amber-400">
+          <p className="text-xs text-amber-800 dark:text-amber-400">
             Boven het onbelaste maximum van € {formatRateNL(maxRate)} — het meerdere is belast loon.
           </p>
         )}

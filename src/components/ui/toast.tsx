@@ -39,13 +39,13 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   return (
     <ToastContext.Provider value={{ toast }}>
       {children}
-      <div className="fixed bottom-0 right-0 z-50 flex flex-col gap-2 p-4 max-w-sm">
+      <div className="fixed bottom-20 right-0 lg:bottom-0 z-50 flex flex-col gap-2 p-4 max-w-sm">
         {toasts.map((t) => (
           <div
             key={t.id}
             className={cn(
-              "rounded-lg border p-4 shadow-lg bg-background animate-in slide-in-from-right-full",
-              t.variant === "destructive" && "border-destructive"
+              "pixel-panel p-2 bg-background animate-in slide-in-from-right-full",
+              t.variant === "destructive" && "text-destructive"
             )}
           >
             <div className="flex items-start justify-between gap-2">

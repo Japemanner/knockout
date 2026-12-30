@@ -230,8 +230,8 @@ export function CardDetailModal({ open, onOpenChange, card, allCards, columns, o
             )}
           </div>
 
-          <div className="flex items-center justify-between pt-4 border-t">
-            <div className="flex gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-4 border-t">
+            <div className="flex flex-wrap gap-2">
               <Button variant="ghost" size="sm" onClick={handleToggleStar}>
                 <Star className={`h-4 w-4 mr-1 ${isStarred ? 'fill-yellow-500 text-yellow-500' : ''}`} />
                 {isStarred ? 'Gesterd' : 'Niet gesterd'}
@@ -255,7 +255,7 @@ export function CardDetailModal({ open, onOpenChange, card, allCards, columns, o
             {isSaving ? (
               <Button size="sm" disabled>Opslaan...</Button>
             ) : isSaved ? (
-              <span className="text-green-600 dark:text-green-500 inline-flex items-center gap-1 text-sm font-medium">
+              <span className="text-green-800 dark:text-green-500 inline-flex items-center gap-1 text-sm font-medium">
                 <Check className="h-4 w-4" />
                 Opgeslagen
               </span>

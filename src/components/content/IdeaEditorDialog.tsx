@@ -258,7 +258,7 @@ export function IdeaEditorDialog({ open, onOpenChange, post, pillarOptions }: Id
                 />
                 {(preview || truncated) && (
                   <div className="rounded-md border border-dashed bg-muted/40 p-2">
-                    <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
+                    <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                       Opening in de feed (benadering)
                     </p>
                     <p className="mt-0.5 whitespace-pre-wrap text-sm">

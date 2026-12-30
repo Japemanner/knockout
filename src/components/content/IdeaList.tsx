@@ -120,7 +120,7 @@ export function IdeaList({
                   <span className="min-w-0 truncate text-sm font-medium" data-testid="idea-row-title">
                     {post.title}
                   </span>
-                  <Badge className={cn(statusBadgeClasses(post.status), 'px-1.5 py-0 text-[10px]')}>
+                  <Badge className={cn(statusBadgeClasses(post.status), 'px-1.5 py-0 text-xs')}>
                     {statusLabel(post.status)}
                   </Badge>
                 </span>
