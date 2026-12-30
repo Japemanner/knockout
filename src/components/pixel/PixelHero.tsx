@@ -1,5 +1,5 @@
 interface PixelHeroProps {
-  scene: 'village' | 'ring'
+  scene: keyof typeof SCENES
   /** Weglaten in loading.tsx: tijdens streaming staan fallback en pagina kort samen in de DOM. */
   title?: string
   subtitle?: string
@@ -9,6 +9,11 @@ interface PixelHeroProps {
 const SCENES = {
   village: 'h-64 bg-[image:var(--pixel-village)] bg-[length:1920px_256px]',
   ring: 'h-[200px] bg-[image:var(--pixel-ring)] bg-[length:1920px_200px]',
+  borden: 'h-[200px] bg-[image:var(--pixel-borden)] bg-[length:1920px_200px]',
+  crud: 'h-[200px] bg-[image:var(--pixel-crud)] bg-[length:1920px_200px]',
+  km: 'h-[200px] bg-[image:var(--pixel-km)] bg-[length:1920px_200px]',
+  content: 'h-[200px] bg-[image:var(--pixel-content)] bg-[length:1920px_200px]',
+  instellingen: 'h-[200px] bg-[image:var(--pixel-instellingen)] bg-[length:1920px_200px]',
 } as const
 
 /** Paginakop met illustratie; loopt op mobiel tot de schermranden door. */

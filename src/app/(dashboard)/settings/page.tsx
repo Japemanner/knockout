@@ -1,6 +1,7 @@
 'use client'
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { PixelHero } from '@/components/pixel/PixelHero'
 import Link from 'next/link'
 import { Database, Palette } from 'lucide-react'
 import { ThemeToggleSelect } from '@/components/theme/ThemeToggleSelect'
@@ -8,10 +9,9 @@ import { ThemeToggleSelect } from '@/components/theme/ThemeToggleSelect'
 export default function SettingsPage() {
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-2">Instellingen</h1>
-      <p className="text-muted-foreground mb-8">Beheer je workspace configuratie</p>
+      <PixelHero scene="instellingen" title="Instellingen" subtitle="Beheer je workspace configuratie" />
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <Card>
           <CardHeader>
             <CardTitle className="text-lg flex items-center gap-2">

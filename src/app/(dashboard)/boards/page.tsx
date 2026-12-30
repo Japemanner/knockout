@@ -1,4 +1,5 @@
 import { createClient, getUserId } from '@/lib/supabase/server'
+import { PixelHero } from '@/components/pixel/PixelHero'
 import { CreateBoardButton } from '@/components/kanban/CreateBoardButton'
 import { BoardCard } from '@/components/kanban/BoardCard'
 import type { Board } from '@/types/database.types'
@@ -18,11 +19,8 @@ export default async function BoardsPage() {
 
   return (
     <div>
-      <div className="flex items-center justify-between mb-8">
-        <div>
-          <h1 className="text-2xl font-bold">Borden</h1>
-          <p className="text-muted-foreground">Je Kanban-borden</p>
-        </div>
+      <PixelHero scene="borden" title="Borden" subtitle="Je Kanban-borden" />
+      <div className="my-6 flex justify-end">
         <CreateBoardButton />
       </div>
 

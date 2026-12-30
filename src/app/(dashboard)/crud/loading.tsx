@@ -1,10 +1,11 @@
+import { PixelHero } from '@/components/pixel/PixelHero'
 import { Skeleton } from '@/components/ui/skeleton'
 
 export default function CrudLoading() {
   return (
     <div>
-      <div className="flex items-center justify-between mb-6">
-        <Skeleton className="h-8 w-32" />
+      <PixelHero scene="crud" />
+      <div className="my-6 flex justify-end">
         <Skeleton className="h-9 w-36" />
       </div>
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">

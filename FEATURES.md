@@ -6,7 +6,7 @@ Auto-maintained by @feature-tracker. Laatste bovenaan.
 
 **Branch**: `claude/project-thread-0qd7ke`
 
-De hele app heeft een pixel-art-stijl: perkament en hout op gras in licht, hetzelfde dorp bij nacht in donker. Command Center en Uren hebben een illustratie als paginakop (Uren: een boksring in het dorp); bij elke opdrachtgever toont een sprite de voortgang (tot 50% bokszak, daarna handschoen, bij 100% kampioensriem). Op mobiel is er een vaste onderbalk met vijf schermen; CRUD, instellingen en externe links blijven in het menu, dat nu rechtsboven zit. Geen wijzigingen aan data, queries of server actions.
+De hele app heeft een pixel-art-stijl: perkament en hout op gras in licht, hetzelfde dorp bij nacht in donker. Elk hoofdscherm heeft een eigen illustratie als paginakop: dorp (Command Center), planbord (Borden), kleedkamer (CRUD), boksring (Uren), hardloper langs kilometerpaaltjes (Kilometers), persconferentie (Content) en werkplaats (Instellingen); bij elke opdrachtgever toont een sprite de voortgang (tot 50% bokszak, daarna handschoen, bij 100% kampioensriem). Op mobiel is er een vaste onderbalk met vijf schermen; CRUD, instellingen en externe links blijven in het menu, dat nu rechtsboven zit. Geen wijzigingen aan data, queries of server actions.
 
 **Nieuwe bestanden**:
 - `public/pixel/*.png` - sprites, scenes (dag/nacht) en grastegels

@@ -38,6 +38,11 @@
     --pixel-ground-color: 90 55% 65%;
     --pixel-village: url('/pixel/dorp-dag.png');
     --pixel-ring: url('/pixel/ring-dag.png');
+    --pixel-borden: url('/pixel/borden-dag.png');
+    --pixel-crud: url('/pixel/crud-dag.png');
+    --pixel-km: url('/pixel/km-dag.png');
+    --pixel-content: url('/pixel/content-dag.png');
+    --pixel-instellingen: url('/pixel/instellingen-dag.png');
   }
 
   .dark {
@@ -70,6 +75,11 @@
     --pixel-ground-color: 168 35% 17%;
     --pixel-village: url('/pixel/dorp-nacht.png');
     --pixel-ring: url('/pixel/ring-nacht.png');
+    --pixel-borden: url('/pixel/borden-nacht.png');
+    --pixel-crud: url('/pixel/crud-nacht.png');
+    --pixel-km: url('/pixel/km-nacht.png');
+    --pixel-content: url('/pixel/content-nacht.png');
+    --pixel-instellingen: url('/pixel/instellingen-nacht.png');
   }
 }
 

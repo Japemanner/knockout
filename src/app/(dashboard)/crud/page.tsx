@@ -1,4 +1,5 @@
 import { createClient, getUserId } from '@/lib/supabase/server'
+import { PixelHero } from '@/components/pixel/PixelHero'
 import { CreateCrudButton } from '@/components/crud/CreateCrudButton'
 import { CrudOverviewCard } from '@/components/crud/CrudOverviewCard'
 import { CategoryTabs } from '@/components/crud/CategoryTabs'
@@ -48,15 +49,10 @@ export default async function CrudPage({ searchParams }: { searchParams: Promise
 
   return (
     <div>
-      <div className="flex flex-col gap-3 mb-6 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold">CRUD</h1>
-          <p className="text-muted-foreground">Je database overzichten</p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <CategoryManagerDialog categories={categoriesWithCounts} activeCategoryId={activeCategory} />
-          <CreateCrudButton categories={categories} defaultCategoryId={activeCategory} />
-        </div>
+      <PixelHero scene="crud" title="CRUD" subtitle="Je database overzichten" />
+      <div className="my-6 flex flex-wrap items-center justify-end gap-2">
+        <CategoryManagerDialog categories={categoriesWithCounts} activeCategoryId={activeCategory} />
+        <CreateCrudButton categories={categories} defaultCategoryId={activeCategory} />
       </div>
 
       <div className="mb-8">
