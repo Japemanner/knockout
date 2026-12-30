@@ -1,5 +1,5 @@
 interface PixelHeroProps {
-  scene: 'village' | 'field'
+  scene: 'village' | 'ring'
   /** Weglaten in loading.tsx: tijdens streaming staan fallback en pagina kort samen in de DOM. */
   title?: string
   subtitle?: string
@@ -8,7 +8,7 @@ interface PixelHeroProps {
 // Tailwind vindt alleen volledig uitgeschreven klassen.
 const SCENES = {
   village: 'h-64 bg-[image:var(--pixel-village)] bg-[length:1920px_256px]',
-  field: 'h-[124px] bg-[image:var(--pixel-field)] bg-[length:1920px_124px]',
+  ring: 'h-[200px] bg-[image:var(--pixel-ring)] bg-[length:1920px_200px]',
 } as const
 
 /** Paginakop met illustratie; loopt op mobiel tot de schermranden door. */

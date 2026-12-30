@@ -5,7 +5,7 @@ import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useDashboardStats, useRevenueStats, useClients } from '@/hooks/useHours'
 import { EuroSymbol } from '@/components/hours/EuroSymbol'
-import { CropSprite } from '@/components/pixel/CropSprite'
+import { ProgressSprite } from '@/components/pixel/ProgressSprite'
 import { useHoursFilterStore } from '@/store/hoursFilterStore'
 import type { ClientWithProgress } from '@/actions/hours'
 import { cn } from '@/lib/utils'
@@ -33,7 +33,7 @@ function DashboardCard({ stat }: { stat: ClientWithProgress }) {
       </CardHeader>
       <CardContent className="space-y-2">
         <div className="flex items-center gap-3">
-          <CropSprite percentage={stat.percentage} />
+          <ProgressSprite percentage={stat.percentage} />
           <div className="min-w-0 flex-1 space-y-1">
             <div className="flex items-baseline justify-between">
               <span className="text-2xl font-bold">{stat.current_hours}</span>

@@ -4,7 +4,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 export default function UrenLoading() {
   return (
     <div className="mx-auto max-w-5xl space-y-6">
-      <PixelHero scene="field" />
+      <PixelHero scene="ring" />
       <div className="flex items-center justify-end gap-2">
         <Skeleton className="h-9 w-24" />
         <Skeleton className="h-9 w-40" />
