@@ -8,7 +8,7 @@
         "-y",
         "@upstash/context7-mcp",
         "--api-key",
-        "ctx7sk-4cedea74-5bff-4687-98e8-4464c492822b"
+        "{env:CONTEXT7_API_KEY}"
       ],
       "enabled": true
     },
@@ -29,7 +29,7 @@
         "@modelcontextprotocol/server-github"
       ],
       "env": {
-        "GITHUB_PERSONAL_ACCESS_TOKEN": "${GITHUB_TOKEN}"
+        "GITHUB_PERSONAL_ACCESS_TOKEN": "{env:GITHUB_TOKEN}"
       },
       "enabled": true
     },
@@ -41,7 +41,7 @@
         "@snyk/snyk-mcp-server"
       ],
       "env": {
-        "SNYK_API_KEY": "${SNYK_API_KEY}"
+        "SNYK_API_KEY": "{env:SNYK_API_KEY}"
       },
       "enabled": true
     },
@@ -53,8 +53,8 @@
         "@supabase/mcp-server-supabase"
       ],
       "env": {
-        "SUPABASE_ACCESS_TOKEN": "${SUPABASE_ACCESS_TOKEN}",
-        "SUPABASE_PROJECT_REF": "ddfjigrjwlfpaljhhogv"
+        "SUPABASE_ACCESS_TOKEN": "{env:SUPABASE_ACCESS_TOKEN}",
+        "SUPABASE_PROJECT_REF": "ythjnatklbnjtvvgpwlr"
       },
       "enabled": true
     }

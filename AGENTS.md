@@ -2,9 +2,27 @@
 
 ## Project Identity
 
-You are building a **production-grade front-end application** deployed on **Netlify**, integrated with the full **Supabase platform** (Auth, Storage, Edge Functions, Database). All Supabase operations go through the **Supabase MCP**. Testing is handled by the **Playwright MCP**.
+Knockout is Jaap's personal business cockpit: a **Next.js 15 application** on **Netlify**, backed by **Supabase** (Auth and Postgres). Single user. Live at https://knockout-jape.netlify.app.
+
+The default branch is `001-multi-kanban-workspace`. There is no `main`; if someone says "main", they mean this branch. Netlify deploys every push to it.
 
 This file is the single source of truth for every agent. Read it completely before taking any action.
+
+---
+
+## 🔴 De repo is altijd actueel en volledig (Priority 0)
+
+Knockout moet volledig opnieuw op te bouwen zijn vanaf deze repo, ook als het Claude-project en alle andere werkplekken verdwijnen. Werk is pas af als alles wat erbij hoort hier staat:
+
+1. **Database:** elke schemawijziging krijgt een genummerd bestand in `supabase/migrations/`, in dezelfde PR, ook als hij via MCP, het dashboard of n8n is uitgevoerd. Gebruik een nieuw, uniek nummer. Maak een bestaande migratie nooit leeg. Draai daarna `bash scripts/db-rebuild-test.sh`.
+2. **Configuratie:** een nieuwe omgevingsvariabele, dashboardinstelling of externe koppeling staat in `DEPLOYMENT.md` en, als het een variabele is, in `.env.example`.
+3. **n8n:** wijzigt een flow die met Knockout werkt, werk dan de kopie in `n8n/` bij, zonder credentials.
+4. **Ontwerp:** ontwerpbestanden en de scripts die beelden maken staan in `design/`. Scripts gebruiken paden relatief aan de repo.
+5. **Besluiten en voorkeuren van Jaap** staan in `decisions/`, bevestigde kennis in `knowledge/`. Projectgeheugen, chats, artifacts en lokale bestanden zijn nooit de enige vindplaats.
+6. **Documentatie** die door een wijziging verouderd raakt, gaat mee in dezelfde PR.
+7. **Geen geheimen en geen gegevens.** Deze repo is openbaar. Keys, wachtwoorden, tokens en klant- of omzetgegevens horen er niet in; documenteer alleen welke variabele nodig is en waar je hem haalt.
+
+Achtergrond: `decisions/2027-01-01-repo-volledig-herbouwbaar.md`.
 
 ---
 
@@ -12,17 +30,17 @@ This file is the single source of truth for every agent. Read it completely befo
 
 | Layer              | Technology                              |
 |--------------------|----------------------------------------|
-| Frontend           | React 18 + TypeScript + Vite           |
-| Styling            | Tailwind CSS v3 + shadcn/ui            |
-| Auth               | Supabase Auth (JWT, PKCE flow)         |
-| Database           | Supabase PostgreSQL (RLS enabled)      |
-| File Storage       | Supabase Storage (Blob / buckets)      |
-| Backend logic      | Supabase Edge Functions (Deno/TS)      |
-| Deployment         | Netlify (via `netlify.toml`)           |
+| Frontend           | Next.js 15 (App Router) + React 18 + TypeScript |
+| Styling            | Tailwind CSS v3 + shadcn/ui, theme "16-bit dorp" |
+| Auth               | Supabase Auth via `@supabase/ssr` (PKCE) |
+| Database           | Supabase PostgreSQL (RLS enabled), tables prefixed `kk_` |
+| Backend logic      | Next.js server actions (`src/actions/`) and Postgres functions (RPC) |
+| Deployment         | Netlify with `@netlify/plugin-nextjs`  |
 | Supabase interface | Supabase MCP                           |
-| Testing            | Playwright MCP                         |
-| State management   | Zustand                                |
-| API client         | `@supabase/supabase-js` v2             |
+| Testing            | Playwright                             |
+| State management   | Zustand, TanStack Query                |
+
+Not used: Vite, Supabase Edge Functions, Supabase Storage. The Supabase project is shared with other applications; never change tables, functions or buckets that are not Knockout's (see `DEPLOYMENT.md`).
 
 ---
 
@@ -34,14 +52,14 @@ These run continuously — no manual trigger needed. Always on.
 | Tool                   | Why always on                                                                 |
 |------------------------|------------------------------------------------------------------------------|
 | **Context7 MCP**       | Fetches live docs for every library call. Without this, you're coding from outdated training data. |
-| **Supabase MCP**       | Every table, policy, bucket, or edge function goes through the real DB — never guessed from memory. |
+| **Supabase MCP**       | Every table, policy, or database function goes through the real DB — never guessed from memory. |
 | **Sequential Thinking MCP** | Used before any architecture choice or complex decision. Prevents picking solutions without considering alternatives. |
 | **TypeScript (IDE)**   | Real-time type feedback — catches hallucinated properties immediately.       |
 | **ESLint (IDE)**       | Catches unsafe patterns inline, not at commit time.                          |
 
 ### Context7 MCP (Anti-Hallucination — 🔴 Priority 1)
 - Always use Context7 MCP when generating code that uses any library or framework.
-- Never write Supabase, React, Tailwind, Vite, or TypeScript code without fetching current docs via Context7 first.
+- Never write Supabase, Next.js, React, Tailwind, or TypeScript code without fetching current docs via Context7 first.
 - Use library ID `/supabase/supabase` for all Supabase API calls.
 - Use library ID `/tailwindlabs/tailwindcss` for Tailwind classes.
 - Use library ID `/facebook/react` for React hooks and patterns.
@@ -53,8 +71,8 @@ These run continuously — no manual trigger needed. Always on.
 - Verify file contents by reading directly from GitHub, not from local assumptions.
 
 ### Supabase MCP
-- ALL database schema changes go through the Supabase MCP — never raw SQL in migrations unless MCP is unavailable.
-- Use the MCP to: create tables, add RLS policies, create storage buckets, deploy edge functions, manage secrets.
+- Use the Supabase MCP to inspect the live schema and to apply migrations.
+- Every schema change is also a file in `supabase/migrations/`, in the same PR. See Priority 0.
 - Always verify via MCP that RLS is enabled before shipping any table.
 
 ### Playwright MCP
@@ -67,24 +85,24 @@ These run continuously — no manual trigger needed. Always on.
 ## Non-Negotiable Architecture Rules
 
 1. **RLS on every table.** No exceptions. If a table exists without RLS, stop and fix it before continuing.
-2. **No secrets in client code.** `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are the only Supabase values allowed in the frontend bundle. Service role keys live exclusively in Edge Functions and Netlify environment variables.
-3. **Edge Functions for privileged operations.** Any operation requiring the service role key (admin actions, webhooks, payment processing) must live in a Supabase Edge Function, not in the client.
-4. **PKCE auth flow.** Use `flowType: 'pkce'` in the Supabase client. No implicit flow.
-5. **Netlify redirects for SPA.** `netlify.toml` must include `[[redirects]] from = "/*" to = "/index.html" status = 200`.
-6. **Storage bucket policies.** Every bucket must have explicit policies. No public buckets unless explicitly justified in a comment in `FEATURES.md`.
+2. **No secrets in client code.** Only `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` may reach the browser bundle. `SUPABASE_SERVICE_ROLE_KEY` and `ENCRYPTION_KEY` are read in server code only.
+3. **Privileged operations run on the server**, in a server action or a Postgres function, never in the client.
+4. **PKCE auth flow.** This is the default of `@supabase/ssr`. No implicit flow.
+5. **No SPA redirect in `netlify.toml`.** The Next.js plugin handles routing.
+6. **Netlify limits.** No direct Postgres connections from server code, no edge middleware, no `unstable_cache`. See `knowledge/netlify/rules.md`.
 7. **TypeScript strict mode.** `"strict": true` in `tsconfig.json`. No `any` types without a `// @ts-expect-error` comment explaining why.
 
 ---
 
 ## 🔒 Pre-Commit Hook (automatic on `git commit`)
 
-The `.git/hooks/pre-commit` hook runs these checks on every commit. Must complete in ~10 seconds.
+The hooks are in `.githooks/`. Activate them once per clone with `git config core.hooksPath .githooks`. `pre-commit` runs the checks below, `commit-msg` enforces the commit convention.
 
 | Check                    | What it does                                              | Blocks commit? |
 |--------------------------|-----------------------------------------------------------|----------------|
 | `tsc --noEmit`           | TypeScript compiles without errors                        | ✅ Yes         |
 | `bash scripts/fitness-check.sh` | Runs all grep/file checks (F-02, F-03, F-04, F-05, F-06, F-08, F-09, F-11, F-12, F-13, F-14, F-15) | ✅ Yes on FAIL |
-| Gitleaks                 | Secret scanning — no keys in the commit                   | ✅ Yes         |
+| Gitleaks                 | Secret scanning — no keys in the commit                   | ✅ Yes, if gitleaks is installed |
 | ESLint                   | `npx eslint src/ --max-warnings 0`                        | ✅ Yes         |
 
 **Not in pre-commit hook (too slow / needs live connection):**
@@ -156,15 +174,9 @@ Before committing any change, ask: **"Did I modify a function that touches Supab
 
 ---
 
-## ☁️ CI/CD (on push to main/develop)
+## ☁️ CI/CD
 
-Runs in Netlify or GitHub Actions — not locally.
-
-| Tool                   | Why in CI and not locally                                      |
-|------------------------|----------------------------------------------------------------|
-| Playwright full suite  | Runs against the Netlify preview deploy, not localhost         |
-| Snyk full scan         | Full scan including IaC check on `netlify.toml` + Supabase config |
-| SonarQube              | Code quality gate over the entire codebase — too heavy for local |
+Netlify builds every push to the default branch and a preview for every pull request. There is no other CI: tests, lint and scans run locally.
 
 ---
 
@@ -179,7 +191,6 @@ Runs in Netlify or GitHub Actions — not locally.
 ### SonarQube MCP (🟡 Optional)
 - Code quality gates: bugs, code smells, duplication, test coverage, maintainability.
 - Configured separately — enable for additional quality layer beyond Snyk.
-- Runs in CI only — too heavy for local.
 
 ---
 
@@ -193,101 +204,31 @@ chore(scope): short description       # tooling / config
 refactor(scope): short description    # no behavior change
 ```
 
-Scope examples: `auth`, `storage`, `edge`, `db`, `ui`, `deploy`, `test`
+Scope examples: `auth`, `db`, `ui`, `deploy`, `test`, or a feature such as `uren`, `km`, `kanban`
 
 ---
 
 ## File & Folder Structure
 
+See `README.md` for the top-level layout. Within `src/`:
+
 ```
-/
-├── AGENTS.md                         ← you are here
-├── FEATURES.md                       ← auto-maintained by @feature-tracker
-├── FITNESS.md                        ← auto-maintained by @fitness-checker
-├── netlify.toml
-├── .env.local                        ← gitignored
-├── .env.example                      ← committed, no real values
-├── src/
-│   ├── lib/
-│   │   ├── supabase.ts               ← single Supabase client instance
-│   │   └── storage.ts                ← storage helper functions
-│   ├── hooks/
-│   │   ├── useAuth.ts
-│   │   └── useStorage.ts
-│   ├── store/
-│   │   └── authStore.ts              ← Zustand auth store
-│   ├── components/
-│   │   ├── auth/
-│   │   ├── storage/
-│   │   └── ui/                       ← shadcn components
-│   ├── pages/
-│   ├── edge-functions/               ← mirrored for local dev reference
-│   └── types/
-│       └── database.types.ts         ← generated from Supabase CLI
-├── supabase/
-│   ├── functions/                    ← Edge Functions (deployed via MCP)
-│   ├── migrations/                   ← SQL migrations (generated via MCP)
-│   └── config.toml
-├── tests/
-│   ├── e2e/                          ← Playwright tests
-│   └── fixtures/
-└── .opencode/
-    └── agents/
-        ├── feature-tracker.md
-        ├── playwright-tester.md
-        └── fitness-checker.md
+src/
+├── app/            ← routes: (auth) and (dashboard)
+├── actions/        ← server actions
+├── components/     ← per feature, plus ui/ (shadcn) and pixel/ (theme)
+├── hooks/          ← TanStack Query and UI hooks
+├── lib/            ← queries and helpers per feature
+│   └── supabase/   ← client.ts (browser), server.ts, middleware.ts
+├── store/          ← Zustand stores
+└── types/database.types.ts  ← maintained by hand
 ```
 
 ---
 
-## Supabase Client Initialization (canonical)
+## Supabase Clients
 
-The file `src/lib/supabase.ts` must always look like this:
-
-```typescript
-import { createClient } from '@supabase/supabase-js'
-import type { Database } from '@/types/database.types'
-
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY
-
-if (!supabaseUrl || !supabaseAnonKey) {
-  throw new Error('Missing Supabase environment variables')
-}
-
-export const supabase = createClient<Database>(supabaseUrl, supabaseAnonKey, {
-  auth: {
-    flowType: 'pkce',
-    autoRefreshToken: true,
-    persistSession: true,
-    detectSessionInUrl: true,
-  },
-})
-```
-
-Never create a second Supabase client instance anywhere else in the app.
-
----
-
-## Netlify Configuration (canonical)
-
-`netlify.toml` must always contain at minimum:
-
-```toml
-[build]
-  command = "npm run build"
-  publish = "dist"
-
-[[redirects]]
-  from = "/*"
-  to = "/index.html"
-  status = 200
-
-[build.environment]
-  NODE_VERSION = "20"
-```
-
-Supabase secrets (service role key, etc.) are set via Netlify environment variables — never in `netlify.toml`.
+Use `createClient` from `src/lib/supabase/client.ts` in the browser (one shared instance) and the helpers in `src/lib/supabase/server.ts` on the server. Do not create clients elsewhere.
 
 ---
 
@@ -297,6 +238,7 @@ A feature is **Done** when:
 - [ ] It functions correctly in the browser
 - [ ] TypeScript compiles cleanly
 - [ ] FEATURES.md is updated
+- [ ] Everything needed to rebuild it is in the repo (Priority 0)
 - [ ] At least one Playwright test covers the happy path
 - [ ] Regression suite passes
 - [ ] Fitness check passes

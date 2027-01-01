@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+grep -qE '^(Merge|Revert) |^(feat|fix|test|chore|refactor|docs|style|perf|ci|build|revert)(\(.+\))?!?: .+' <(head -1 "$1") || {
+  echo "commit-msg: gebruik 'type(scope): omschrijving', zie AGENTS.md" >&2; exit 1; }

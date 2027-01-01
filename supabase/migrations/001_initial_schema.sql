@@ -178,12 +178,12 @@ ALTER TABLE kk_flow_configs ENABLE ROW LEVEL SECURITY;
 ------------------------------------------------------------
 -- NEW USER HANDLER: auto-create profile when user signs up
 ------------------------------------------------------------
+-- Check if organization exists, if not create default
 CREATE OR REPLACE FUNCTION handle_new_user()
 RETURNS trigger AS $$
 DECLARE
   org_id uuid;
 BEGIN
-  -- Check if organization exists, if not create default
   SELECT id INTO org_id FROM public.kk_organizations LIMIT 1;
   
   IF org_id IS NULL THEN

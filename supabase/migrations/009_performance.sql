@@ -174,10 +174,10 @@ SECURITY INVOKER
 AS $$
 BEGIN
   UPDATE kk_cards
-  SET position = ord.position,
+  SET position = t.position,
       updated_at = now()
-  FROM unnest(p_card_ids) WITH ORDINALITY AS t(id, position) AS ord
-  WHERE kk_cards.id = ord.id;
+  FROM unnest(p_card_ids) WITH ORDINALITY AS t(id, position)
+  WHERE kk_cards.id = t.id;
 END;
 $$;
 
@@ -193,9 +193,9 @@ SECURITY INVOKER
 AS $$
 BEGIN
   UPDATE kk_boards
-  SET position = ord.position
-  FROM unnest(p_board_ids) WITH ORDINALITY AS t(id, position) AS ord
-  WHERE kk_boards.id = ord.id;
+  SET position = t.position
+  FROM unnest(p_board_ids) WITH ORDINALITY AS t(id, position)
+  WHERE kk_boards.id = t.id;
 END;
 $$;
 
