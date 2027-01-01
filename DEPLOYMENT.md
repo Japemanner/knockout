@@ -78,12 +78,12 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 
 Met een nieuwe sleutel zijn eerder opgeslagen databaseverbindingen onleesbaar; voer ze dan opnieuw in.
 
-Blokkeert de secrets-scanner van Netlify de build op een `NEXT_PUBLIC_`-waarde, zet dan `SECRETS_SCAN_OMIT_KEYS` op `NEXT_PUBLIC_SUPABASE_URL,NEXT_PUBLIC_SUPABASE_ANON_KEY`. Die twee zijn publiek; de scanner blijft zo aan voor de rest.
+Zet in Netlify ook `SECRETS_SCAN_OMIT_KEYS`, met als waarde de namen van de twee `NEXT_PUBLIC_`-variabelen hierboven, gescheiden door een komma. Anders blokkeert de secrets-scanner de build op die publieke waarden. Schrijf de samengevoegde waarde niet letterlijk in de repo: de scanner ziet die zelf ook als geheim en laat de build falen.
 
 ## 6. Netlify en n8n
 
 1. Netlify: Add new project, Import from Git, kies de repo en zet de production branch op `001-multi-kanban-workspace`. Buildcommando, publicatiemap, plugin en Node-versie komen uit `netlify.toml`.
-2. Zet de eerste vier variabelen hierboven en start een deploy.
+2. Zet de eerste vier variabelen hierboven plus `SECRETS_SCAN_OMIT_KEYS` en start een deploy.
 3. n8n: importeer de flows volgens [n8n/README.md](n8n/README.md).
 
 Controleer daarna: inloggen, een kaart maken en verslepen, een urenregel opslaan en op `/uren` terugzien.
