@@ -1,96 +1,112 @@
-# Deployment Guide - Knockout App
+# Knockout opnieuw opbouwen
 
-## 1. Supabase Setup
+Van lege accounts naar een werkende app. Wat de repo bewust **niet** bevat: geheimen en de inhoud van de database (uren, klanten, kaarten, ritten). Zonder back-up komt die inhoud niet terug; zie [Gegevens](#7-gegevens).
 
-Your Supabase project already exists at: `your-supabase-url` (set this in Netlify environment variables)
+## Huidige omgeving
 
-### Run Migrations
-Execute both migrations in order:
+| Onderdeel | Waar |
+|---|---|
+| Code | `Japemanner/knockout`, hoofdbranch `001-multi-kanban-workspace` |
+| Hosting | Netlify-project `knockout-jape` |
+| Database en auth | Supabase-project `ythjnatklbnjtvvgpwlr` (`jaaphoeve.com`, eu-north-1, Postgres 17) |
+| Automatisering | Twee flows op Jaaps n8n, zie [n8n/README.md](n8n/README.md) |
 
-```bash
-# First migration (core schema)
-npx supabase db push --dry-run  # Check what will be applied
-npx supabase db push            # Apply migration 001
+Het Supabase-project wordt gedeeld met andere toepassingen. Van Knockout zijn alleen de tabellen en functies met `kk_`, plus `list_tables`, `get_table_columns`, `get_all_table_columns`, `get_table_foreign_keys`, `get_user_org_id`, `handle_new_user` en `update_updated_at`. De overige tabellen, de Edge Functions en de storage-bucket horen niet bij deze repo. Het CRUD-scherm kan die tabellen wel tonen; overzichten daarop werken na een herbouw pas als die tabellen er ook zijn.
 
-# Second migration (Kanban workspace + time tracking)
-npx supabase db push --dry-run  # Check what will be applied  
-npx supabase db push            # Apply migration 002
-```
-
-Alternatively, copy the SQL from both files and run in Supabase SQL Editor:
-- `supabase/migrations/001_initial_schema.sql`
-- `supabase/migrations/002_kanban_workspace.sql`
-
-### Get Your Supabase Keys
-1. Go to Supabase Dashboard → Project Settings → API
-2. Copy the following values:
-
-- **anon public** (for `NEXT_PUBLIC_SUPABASE_ANON_KEY`)
-- **service_role secret** (for `SUPABASE_SERVICE_ROLE_KEY`) - keep this secret!
-
-## 2. Generate Encryption Key
-
-Run this locally to generate your encryption key:
+## 1. Code
 
 ```bash
-node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+git clone https://github.com/Japemanner/knockout.git && cd knockout
+npm ci          # Node 20 of hoger
+git config core.hooksPath .githooks
 ```
 
-## 3. Netlify Deployment
+## 2. Database
 
-1. Go to [netlify.com](https://netlify.com) and sign in
-2. Click "Add new site" → "Import an existing project"
-3. Connect to GitHub and select your repository
-4. Build settings should auto-detect from `netlify.toml`:
-   - Build command: `npm run build`
-   - Publish directory: `.next`
+1. Maak een Supabase-project aan en zet het **nog niet** in gebruik.
+2. Voer alle migraties uit:
 
-## 4. Environment Variables
+   ```bash
+   npx supabase db push --db-url "<connection string uit Supabase, Connect>"
+   ```
 
-> ⚠️ **Important**: Never commit real Supabase keys or encryption keys to your repository!
-> Set these values ONLY in Netlify Environment Variables (Project Settings → Environment Variables).
+   Zonder CLI: plak de bestanden uit `supabase/migrations/` op nummervolgorde in de SQL Editor.
+3. Vergelijk het resultaat met productie: draai `supabase/verify/fingerprint.sql` in de SQL Editor en leg de uitkomst naast `supabase/verify/fingerprint.expected.txt`.
 
-In Netlify Site Settings → Environment Variables, add these **four** variables:
+Gebruik `db push` niet tegen de bestaande productiedatabase. De migratiehistorie daar is niet volledig (veel migraties zijn via de SQL Editor of MCP gedraaid), dus de CLI zou alles opnieuw willen uitvoeren.
 
-| Variable | Value | Type |
+Ontbrekende nummers (017, 023) zijn nooit gebruikt.
+
+## 3. Account aanmaken
+
+Migratie 019 weigert elk nieuw account, ook via het dashboard. Voor het eigenaaraccount moet dat slot er even af:
+
+1. SQL Editor: `drop trigger kk_block_new_signups on auth.users;`
+2. Dashboard, Authentication, Users, Add user. Het profiel en de organisatie ontstaan automatisch.
+3. SQL Editor: draai `supabase/migrations/019_block_new_signups.sql` opnieuw.
+4. SQL Editor: draai `supabase/bootstrap.sql` voor het Inbox-bord.
+
+## 4. Auth-instellingen
+
+Deze staan alleen in het Supabase-dashboard, onder Authentication:
+
+- Nieuwe registraties uit (`disable_signup = true`). Achtergrond: `decisions/2026-09-22-registratie-uitgeschakeld.md`.
+- Site URL: het adres van de app.
+- Redirect URLs: `<adres>/auth/callback` (magic link) en `<adres>/reset-password` (wachtwoord herstellen), plus dezelfde twee voor `http://localhost:3000`.
+
+De Site URL en Redirect URLs zijn afgeleid uit de code, niet uitgelezen uit productie.
+
+## 5. Omgevingsvariabelen
+
+Lokaal in `.env.local`, in productie in Netlify onder Project configuration, Environment variables. Nooit in de repo.
+
+| Variabele | Waar te halen | Nodig voor |
 |---|---|---|
-| `NEXT_PUBLIC_SUPABASE_URL` | `your-supabase-url` | Public |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | `your-supabase-anon-key` | Public |
-| `SUPABASE_SERVICE_ROLE_KEY` | `your-supabase-service-role-key` | Secret |
-| `ENCRYPTION_KEY` | `your-encryption-key` | Secret |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase, Project Settings, API | App |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Idem | App |
+| `SUPABASE_SERVICE_ROLE_KEY` | Idem, geheim | App, alleen server |
+| `ENCRYPTION_KEY` | Zelf maken, zie onder | App, versleutelt opgeslagen databaseverbindingen |
+| `SUPABASE_ACCESS_TOKEN` | Supabase, Account, Access Tokens | Alleen lokaal: Supabase MCP en `scripts/rls-verify.mjs` |
+| `CONTEXT7_API_KEY` | context7.com, dashboard | Alleen lokaal: Context7 MCP in opencode |
+| `GITHUB_TOKEN`, `SNYK_API_KEY` | GitHub en Snyk | Alleen lokaal: MCP-servers in opencode |
 
-## 5. Deploy!
+`ENCRYPTION_KEY` is **64 hexadecimale tekens**. Base64, zoals hier eerder stond, werkt niet: `src/lib/db/encrypt.ts` leest hex.
 
-After setting environment variables:
-1. Trigger a new deploy in Netlify
-2. Your site will be live at your Netlify URL
-
-## 6. Fixing Netlify Secrets Scanner Issues
-
-If Netlify's secrets scanner blocks your build with messages like:
-```
-Secret env var "NEXT_PUBLIC_SUPABASE_URL"'s value detected
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
-This happens because Netlify considers Supabase URLs and keys as "secrets" even though `NEXT_PUBLIC_*` variables are meant to be public.
+Met een nieuwe sleutel zijn eerder opgeslagen databaseverbindingen onleesbaar; voer ze dan opnieuw in.
 
-**Solution**: Add these environment variables in Netlify to disable the scanner:
+Zet in Netlify ook `SECRETS_SCAN_OMIT_KEYS`, met als waarde de namen van de twee `NEXT_PUBLIC_`-variabelen hierboven, gescheiden door een komma. Anders blokkeert de secrets-scanner de build op die publieke waarden. Schrijf de samengevoegde waarde niet letterlijk in de repo: de scanner ziet die zelf ook als geheim en laat de build falen.
 
-In **Netlify Site Settings → Environment Variables**, add:
-- `SECRETS_SCAN_ENABLED` = `false`
+## 6. Netlify en n8n
 
-Alternatively, you can configure specific paths to omit from scanning:
-- `SECRETS_SCAN_OMIT_PATHS` = `.netlify/edge-functions`
+1. Netlify: Add new project, Import from Git, kies de repo en zet de production branch op `001-multi-kanban-workspace`. Buildcommando, publicatiemap, plugin en Node-versie komen uit `netlify.toml`.
+2. Zet de eerste vier variabelen hierboven plus `SECRETS_SCAN_OMIT_KEYS` en start een deploy.
+3. n8n: importeer de flows volgens [n8n/README.md](n8n/README.md).
 
-However, this is a temporary workaround. The proper solution is to ensure no real values are ever embedded in your build.
+Controleer daarna: inloggen, een kaart maken en verslepen, een urenregel opslaan en op `/uren` terugzien.
 
-## First Login
+## 7. Gegevens
 
-1. Visit your deployed site
-2. Sign up with your email
-3. You'll automatically get a profile and organization
-4. Start using the Kanban boards, time tracking, and external DB features!
+Het Supabase-project draait op het Free-plan. Supabase maakt automatische dagelijkse back-ups alleen op betaalde plannen en raadt Free-gebruikers aan zelf te exporteren ([documentatie](https://supabase.com/docs/guides/platform/backups)).
 
-## Questions?
+Handmatige back-up, buiten de repo bewaren (deze repo is openbaar en de dump bevat klant- en omzetgegevens):
 
-Check the README or open an issue if you need help with any step.
+```bash
+npx supabase db dump --db-url "<connection string>" --data-only --schema public -f knockout-data.sql
+```
+
+De dump bevat ook de tabellen van de andere toepassingen in het project. Terugzetten na een herbouw is niet beproefd. Let op: `user_id` verwijst naar `auth.users`, dus een nieuw account heeft een ander id dan in de dump.
+
+## Databasewijzigingen
+
+Elke wijziging krijgt een genummerd bestand in `supabase/migrations/`, in dezelfde PR, ook als hij via het dashboard, MCP of n8n is uitgevoerd. Daarna:
+
+```bash
+bash scripts/db-rebuild-test.sh            # bouwt alles van nul op en vergelijkt
+bash scripts/db-rebuild-test.sh --update   # legt een bedoelde wijziging vast
+```
+
+Het script vraagt een lokale Postgres en raakt productie niet.

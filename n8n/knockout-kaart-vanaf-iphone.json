@@ -1,0 +1,435 @@
+{
+  "name": "Knockout-kaart vanaf iPhone",
+  "settings": {
+    "executionOrder": "v1",
+    "availableInMCP": true
+  },
+  "connections": {
+    "Ontvang verzoek van iPhone": {
+      "main": [
+        [
+          {
+            "node": "Normaliseer verzoek",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normaliseer verzoek": {
+      "main": [
+        [
+          {
+            "node": "Alle borden",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alle borden": {
+      "main": [
+        [
+          {
+            "node": "Vraagt om bordenlijst",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vraagt om bordenlijst": {
+      "main": [
+        [
+          {
+            "node": "Borden als lijst",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Kies bord",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Borden als lijst": {
+      "main": [
+        [
+          {
+            "node": "Antwoord bordenlijst",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kolommen van bord": {
+      "main": [
+        [
+          {
+            "node": "Kies kolom",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kies kolom": {
+      "main": [
+        [
+          {
+            "node": "Kolom gevonden?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kolom gevonden?": {
+      "main": [
+        [
+          {
+            "node": "Kaart aanmaken",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Antwoord fout",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kaart aanmaken": {
+      "main": [
+        [
+          {
+            "node": "Antwoord kaart gemaakt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kies bord": {
+      "main": [
+        [
+          {
+            "node": "Is bord geldig?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is bord geldig?": {
+      "main": [
+        [
+          {
+            "node": "Kolommen van bord",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Antwoord fout",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "nodes": [
+    {
+      "id": "73ac6ce1-2b49-4857-808a-7ae5a0596cac",
+      "name": "Ontvang verzoek van iPhone",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {
+        "path": "knockout-kaart",
+        "options": {},
+        "httpMethod": "POST",
+        "responseMode": "responseNode",
+        "authentication": "headerAuth"
+      }
+    },
+    {
+      "id": "121b5c43-ca88-4e06-b2c7-6f8ff1ab7b00",
+      "name": "Normaliseer verzoek",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {
+        "jsCode": "const raw = $input.first().json;\nconst b = raw.body || raw;\nconst action = String(b.action || \"add\").toLowerCase().trim();\nreturn [{ json: { action: action, board: b.board || b.board_id || null, column: b.column || null, title: b.title ? String(b.title).trim() : \"\", description: b.description ? String(b.description) : \"\", url: b.url ? String(b.url) : \"\" } }];"
+      }
+    },
+    {
+      "id": "4c1eb6b4-ef62-4709-9836-c60bf7aea4a1",
+      "name": "Alle borden",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        440,
+        300
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "getAll",
+        "tableId": "kk_boards",
+        "returnAll": true,
+        "orderBy": "position"
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "fbbe81ba-6a7c-4719-9dba-e05d1a7a1815",
+      "name": "Vraagt om bordenlijst",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "leftValue": "={{ $('Normaliseer verzoek').first().json.action }}",
+              "operator": {
+                "operation": "equals",
+                "type": "string"
+              },
+              "rightValue": "list"
+            }
+          ],
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose"
+          }
+        }
+      }
+    },
+    {
+      "id": "eff7824f-48ea-419e-8c18-04e2eaa32d59",
+      "name": "Borden als lijst",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        900,
+        160
+      ],
+      "parameters": {
+        "jsCode": "const rows = $input.all().map(i => i.json).filter(b => b && b.id);\nreturn [{ json: { borden: rows.map(b => ({ id: b.id, naam: b.name, inbox: b.is_inbox === true })) } }];"
+      }
+    },
+    {
+      "id": "1a774218-770b-439b-94c2-1111ec521007",
+      "name": "Antwoord bordenlijst",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1120,
+        160
+      ],
+      "parameters": {
+        "respondWith": "firstIncomingItem"
+      }
+    },
+    {
+      "id": "ab85dbc9-52b4-4676-a751-da729ac1a226",
+      "name": "Kies bord",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        900,
+        440
+      ],
+      "parameters": {
+        "jsCode": "const req = $('Normaliseer verzoek').first().json;\nconst boards = $('Alle borden').all().map(i => i.json).filter(b => b && b.id);\nif (!req.title) { return [{ json: { ok: false, fout: 'Geen titel meegegeven' } }]; }\nif (!req.board) { return [{ json: { ok: false, fout: 'Geen bord meegegeven in de aanroep' } }]; }\nconst key = String(req.board).toLowerCase();\nconst board = boards.find(b => String(b.id) === String(req.board)) || boards.find(b => String(b.name || '').toLowerCase() === key);\nif (!board) { return [{ json: { ok: false, fout: 'Bord niet gevonden: ' + req.board } }]; }\nreturn [{ json: { ok: true, board_id: board.id, bord: board.name, column: req.column || null, title: req.title, description: req.description, url: req.url } }];"
+      }
+    },
+    {
+      "id": "dc8eb011-86b6-4f92-9b91-434284b02e61",
+      "name": "Kolommen van bord",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1230,
+        440
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "getAll",
+        "tableId": "kk_columns",
+        "returnAll": true,
+        "orderBy": "position",
+        "filterType": "manual",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "board_id",
+              "condition": "eq",
+              "keyValue": "={{ $json.board_id }}"
+            }
+          ]
+        }
+      },
+      "alwaysOutputData": true
+    },
+    {
+      "id": "e697e092-7b2d-429f-91f3-85b95313c3fd",
+      "name": "Kies kolom",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1450,
+        440
+      ],
+      "parameters": {
+        "jsCode": "const pick = $('Kies bord').first().json;\nconst cols = $input.all().map(i => i.json).filter(c => c && c.id);\nif (!pick.ok) { return [{ json: pick }]; }\nlet col = null;\nif (pick.column) { col = cols.find(c => String(c.id) === String(pick.column)) || cols.find(c => String(c.name || '').toLowerCase() === String(pick.column).toLowerCase()); }\nif (!col) { col = cols.slice().sort((a, b) => (a.position || 0) - (b.position || 0))[0] || null; }\nif (!col) { return [{ json: { ok: false, fout: 'Geen kolom gevonden op bord ' + (pick.bord || '') } }]; }\nreturn [{ json: { ok: true, bord: pick.bord, kolom: col.name, insert: { column_id: col.id, title: pick.title, description: pick.description, url: pick.url } } }];"
+      }
+    },
+    {
+      "id": "1b8f8e9f-1bc9-4c5e-929c-e188cbef417c",
+      "name": "Kolom gevonden?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1670,
+        440
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose"
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.ok }}",
+              "operator": {
+                "type": "boolean",
+                "operation": "true"
+              }
+            }
+          ],
+          "combinator": "and"
+        }
+      }
+    },
+    {
+      "id": "75bef47d-8d22-4785-9861-8bfe20687b6c",
+      "name": "Kaart aanmaken",
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1890,
+        320
+      ],
+      "parameters": {
+        "resource": "row",
+        "operation": "create",
+        "tableId": "kk_cards",
+        "dataToSend": "defineBelow",
+        "fieldsUi": {
+          "fieldValues": [
+            {
+              "fieldId": "column_id",
+              "fieldValue": "={{ $json.insert.column_id }}"
+            },
+            {
+              "fieldId": "title",
+              "fieldValue": "={{ $json.insert.title }}"
+            },
+            {
+              "fieldId": "description",
+              "fieldValue": "={{ $json.insert.description }}"
+            },
+            {
+              "fieldId": "url",
+              "fieldValue": "={{ $json.insert.url }}"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "19c89416-8747-45c5-97cf-72b9f99ef0e4",
+      "name": "Antwoord kaart gemaakt",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2110,
+        320
+      ],
+      "parameters": {
+        "respondWith": "firstIncomingItem"
+      }
+    },
+    {
+      "id": "47a5f596-321d-43fb-ac8c-e0e95eba9071",
+      "name": "Antwoord fout",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1890,
+        560
+      ],
+      "parameters": {
+        "respondWith": "firstIncomingItem",
+        "options": {
+          "responseCode": 400
+        }
+      }
+    },
+    {
+      "id": "dfc0e4f3-ec9e-4b4e-97af-020e712c58ff",
+      "name": "Is bord geldig?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1010,
+        440
+      ],
+      "parameters": {
+        "conditions": {
+          "combinator": "and",
+          "conditions": [
+            {
+              "leftValue": "={{ $json.ok }}",
+              "operator": {
+                "operation": "true",
+                "type": "boolean"
+              }
+            }
+          ],
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "loose"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Activeren: git config core.hooksPath .githooks
+# Opgesteld op basis van de beschrijving in AGENTS.md.
+set -e
+npx tsc --noEmit
+npx eslint src/ --max-warnings 0
+bash scripts/fitness-check.sh > /dev/null
+if command -v gitleaks > /dev/null; then
+  gitleaks protect --staged --redact --no-banner
+else
+  echo "pre-commit: gitleaks ontbreekt, geheimenscan overgeslagen" >&2
+fi

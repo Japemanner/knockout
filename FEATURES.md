@@ -2,6 +2,18 @@
 
 Auto-maintained by @feature-tracker. Laatste bovenaan.
 
+## repo volledig herbouwbaar (2027-01-01)
+
+**Branch**: `claude/project-thread-5k9mj0`
+
+De app is vanaf GitHub opnieuw op te bouwen. De migraties 009 en 013 zijn hersteld, een dubbel nummer is opgelost en migratie 029 legt een kolom vast die alleen in productie stond. Geen wijzigingen aan de app of aan productie.
+
+**Nieuw**: `README.md`, `CLAUDE.md`, `supabase/verify/`, `supabase/bootstrap.sql`, `scripts/db-rebuild-test.sh`, `.githooks/`, `design/pixel-art/`, `n8n/`, twee besluiten in `decisions/`.
+
+**Aangepast**: `AGENTS.md` (regel Priority 0, juiste stack), `DEPLOYMENT.md` (volledige herbouwhandleiding), `.env.example`, `opencode.json` (Context7-key eruit, juist Supabase-project).
+
+**Test**: `bash scripts/db-rebuild-test.sh`.
+
 ## pixelthema "16-bit dorp" (2026-12-30)
 
 **Branch**: `claude/project-thread-0qd7ke`
